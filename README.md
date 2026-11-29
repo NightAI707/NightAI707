@@ -23,7 +23,7 @@
 
 <img src="https://raw.githubusercontent.com/NightAI707/NightAI707/main/assets/widget-telemetry-v3.svg" alt="Monthly Output & Contribution Pulse" width="100%" />
 
-<img src="https://raw.githubusercontent.com/NightAI707/NightAI707/main/assets/widget-mesh-stack-v2.svg" alt="Core Stack" width="100%" />
+<img src="https://raw.githubusercontent.com/NightAI707/NightAI707/main/assets/widget-mesh-stack-v3.svg" alt="Core Stack" width="100%" />
 
 <p align="center">
   <a href="https://github.com/NightAI707"><img src="https://raw.githubusercontent.com/NightAI707/NightAI707/main/assets/link-elera-v3.svg" alt="Elera AI" width="32%" /></a>

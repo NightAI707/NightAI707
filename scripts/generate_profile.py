@@ -676,13 +676,28 @@ def build_telemetry_row(m: dict) -> str:
 def build_stack_spotlight() -> str:
     w, h = 840, 316
 
-    MESH_PRESETS = [
-        ("#140402", "#ff3b1d", ("50%", "85%"), "#ff7b3a", ("15%", "65%"), "dark_top"),
-        ("#1f2e03", "#d4ff00", ("18%", "15%"), "#6d28d9", ("68%", "78%"), "dual"),
-        ("#03170b", "#22c55e", ("50%", "78%"), "#6ee7b7", ("50%", "90%"), "dark_top"),
-        ("#081018", "#38bdf8", ("22%", "22%"), "#f472b6", ("78%", "76%"), "dual"),
-        ("#2a0633", "#e879f9", ("10%", "15%"), "#c026d3", ("88%", "85%"), "dark_core"),
-        ("#0c1445", "#2563eb", ("50%", "50%"), "#7dd3fc", ("50%", "50%"), "core_glow"),
+    # Per-app official brand colors preserving the exact 6 mesh gradient directions & dark/black base
+    APP_MESH_PRESETS = [
+        ("#060d14", "#3776AB", ("50%", "85%"), "#FFD43B", ("15%", "65%"), "dark_top"),   # 0: Python (Blue & Yellow + Black)
+        ("#050c18", "#3178C6", ("18%", "15%"), "#1e40af", ("68%", "78%"), "dual"),       # 1: TypeScript (TS Blue + Deep Blue)
+        ("#121002", "#F7DF1E", ("50%", "78%"), "#FDE047", ("50%", "90%"), "dark_top"),   # 2: JavaScript (JS Yellow)
+        ("#140603", "#EE4C2C", ("22%", "22%"), "#FF7A59", ("78%", "76%"), "dual"),       # 3: PyTorch (PyTorch Orange/Coral)
+        ("#1a0b00", "#FF6F00", ("10%", "15%"), "#FFA800", ("88%", "85%"), "dark_core"),  # 4: TensorFlow (TF Orange/Amber)
+        ("#04121a", "#087EA4", ("50%", "50%"), "#61DAFB", ("50%", "50%"), "core_glow"),  # 5: React (React Cyan)
+        ("#050507", "#71717a", ("50%", "85%"), "#d4d4d8", ("15%", "65%"), "dark_top"),   # 6: Next.js (Monochrome Black/Silver)
+        ("#031204", "#339933", ("18%", "15%"), "#68A063", ("68%", "78%"), "dual"),       # 7: Node.js (Node Green)
+        ("#03101a", "#2496ED", ("50%", "78%"), "#0DB7ED", ("50%", "90%"), "dark_top"),   # 8: Docker (Docker Blue)
+        ("#140603", "#F1502F", ("22%", "22%"), "#DE4C36", ("78%", "76%"), "dual"),       # 9: Git (Git Orange-Red)
+        ("#04041a", "#3b82f6", ("10%", "15%"), "#1d4ed8", ("88%", "85%"), "dark_core"),  # 10: Lua (Lua Navy/Blue)
+        ("#0c1445", "#2563eb", ("50%", "50%"), "#7dd3fc", ("50%", "50%"), "core_glow"),  # 11: Unknown icon (keep existing)
+        ("#031318", "#06B6D4", ("50%", "85%"), "#38BDF8", ("15%", "65%"), "dark_top"),   # 12: Tailwind CSS (Cyan/Sky)
+        ("#030f1a", "#00A2FF", ("18%", "15%"), "#0074BD", ("68%", "78%"), "dual"),       # 13: Roblox Studio (Studio Blue)
+        ("#140f02", "#FFD21E", ("50%", "78%"), "#FF9D00", ("50%", "90%"), "dark_top"),   # 14: Hugging Face (HF Yellow/Orange)
+        ("#030e18", "#007ACC", ("22%", "22%"), "#1F9CF0", ("78%", "76%"), "dual"),       # 15: VS Code (VS Code Blue)
+        ("#050507", "#e4e4e7", ("10%", "15%"), "#0070F3", ("88%", "85%"), "dark_core"),  # 16: Vercel (Black/White + Blue)
+        ("#0d1117", "#6e5494", ("50%", "50%"), "#a371f7", ("50%", "50%"), "core_glow"),  # 17: GitHub (Charcoal + Purple)
+        ("#14060c", "#F24E1E", ("50%", "85%"), "#A259FF", ("15%", "65%"), "dark_top"),   # 18: Figma (Red-Orange + Purple)
+        ("#140a02", "#F38020", ("18%", "15%"), "#FAAE40", ("68%", "78%"), "dual"),       # 19: Cloud/Cloudflare (Orange/Amber)
     ]
 
     icons = [
@@ -727,7 +742,7 @@ def build_stack_spotlight() -> str:
         col_items = []
         for row in range(2):
             idx = col + row * 10
-            base_c, b1c, (b1x, b1y), b2c, (b2x, b2y), mode = MESH_PRESETS[idx % len(MESH_PRESETS)]
+            base_c, b1c, (b1x, b1y), b2c, (b2x, b2y), mode = APP_MESH_PRESETS[idx]
             ipath = icons[idx]
             ty = base_y + row * (sq + gap_y)
             uid = f"mesh_{idx}"
@@ -911,7 +926,7 @@ def main():
         "widget-commits-v3.svg": build_counter_widget(m),
         "widget-rings-v3.svg": build_rings_widget(m),
         "widget-telemetry-v3.svg": build_telemetry_row(m),
-        "widget-mesh-stack-v2.svg": build_stack_spotlight(),
+        "widget-mesh-stack-v3.svg": build_stack_spotlight(),
         "link-elera-v3.svg": build_link_pill("Elera AI", "#ff5e3a", "#ffd166"),
         "link-linkedin-v3.svg": build_link_pill("LinkedIn", "#0a84ff", "#bf5af2"),
         "link-x-v3.svg": build_link_pill("X  @NightEdge707", "#30d158", "#64d2ff"),
