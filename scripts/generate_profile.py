@@ -903,21 +903,22 @@ def build_stack_spotlight() -> str:
       <rect x="1" y="1" width="{w-2}" height="{h-2}" rx="28"/>
     </clipPath>
     <linearGradient id="bottomFadeV3" x1="0%" y1="76%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#000000" stop-opacity="0"/>
-      <stop offset="100%" stop-color="#000000" stop-opacity="0.88"/>
+      <stop offset="0%" stop-color="#0b0b0d" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#0b0b0d" stop-opacity="0.90"/>
     </linearGradient>
     <linearGradient id="leftEdgeFade" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#000000" stop-opacity="0.95"/>
-      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#0f0f12" stop-opacity="0.96"/>
+      <stop offset="100%" stop-color="#0f0f12" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="rightEdgeFade" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#000000" stop-opacity="0"/>
-      <stop offset="100%" stop-color="#000000" stop-opacity="0.95"/>
+      <stop offset="0%" stop-color="#0f0f12" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#0f0f12" stop-opacity="0.96"/>
     </linearGradient>
     {''.join(defs_extra)}
   </defs>
   <g clip-path="url(#stackClipV3)">
-    <rect width="{w}" height="{h}" fill="#000000"/>
+    <rect x="1" y="1" width="{w-2}" height="{h-2}" rx="28" fill="url(#cardDark)"/>
+    <rect x="1" y="1" width="{w-2}" height="{h-2}" rx="28" fill="url(#liquidGlassCaustic)"/>
     <!-- Title with fade-in -->
     <text x="{w/2}" y="66" text-anchor="middle" font-family="{FONT_SANS}" font-size="36" font-weight="700" letter-spacing="-1" fill="#ffffff" opacity="0">
       <animate attributeName="opacity" from="0" to="1" dur="0.8s" begin="0.1s"
@@ -937,6 +938,7 @@ def build_stack_spotlight() -> str:
     <rect x="{w-44}" y="90" width="44" height="{h-90}" fill="url(#rightEdgeFade)"/>
   </g>
   <rect x="1" y="1" width="{w-2}" height="{h-2}" rx="28" fill="none" stroke="url(#cardRim)" stroke-width="1.2"/>
+  <line x1="30" y1="2" x2="{w-30}" y2="2" stroke="url(#liquidEdgeHighlight)" stroke-width="1.1"/>
 </svg>
 """
 
@@ -1120,7 +1122,7 @@ def main():
         "widget-commits-v4.svg": build_counter_widget(m),
         "widget-rings-v4.svg": build_rings_widget(m),
         "widget-telemetry-v5.svg": build_telemetry_row(m),
-        "widget-mesh-stack-v6.svg": build_stack_spotlight(),
+        "widget-mesh-stack-v7.svg": build_stack_spotlight(),
         "link-elera-v6.svg": build_link_pill("Elera AI", "#ff5e3a", "#ffd166"),
         "link-linkedin-v6.svg": build_link_pill("LinkedIn", "#0a84ff", "#bf5af2"),
         "link-x-v6.svg": build_link_pill("X", "#30d158", "#64d2ff"),
