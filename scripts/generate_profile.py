@@ -34,20 +34,29 @@ COMMON_DEFS = """
       <stop offset="100%" stop-color="#0b0b0d"/>
     </linearGradient>
     <linearGradient id="cardRim" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.26"/>
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/>
       <stop offset="50%" stop-color="#ffffff" stop-opacity="0.06"/>
-      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.18"/>
+      <animate attributeName="x1" values="0%;40%;0%" dur="9s" calcMode="spline" keySplines="0.42 0 0.58 1;0.42 0 0.58 1" repeatCount="indefinite"/>
+      <animate attributeName="y1" values="0%;25%;0%" dur="11s" calcMode="spline" keySplines="0.42 0 0.58 1;0.42 0 0.58 1" repeatCount="indefinite"/>
     </linearGradient>
     <linearGradient id="tideArea" x1="0%" y1="0%" x2="0%" y2="100%">
       <stop offset="0%" stop-color="#0a84ff" stop-opacity="0.48"/>
       <stop offset="100%" stop-color="#0a84ff" stop-opacity="0.0"/>
     </linearGradient>
-    <linearGradient id="sheenSweep" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
-      <stop offset="45%" stop-color="#ffffff" stop-opacity="0.07"/>
-      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.14"/>
-      <stop offset="55%" stop-color="#ffffff" stop-opacity="0.07"/>
-      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    <radialGradient id="liquidGlassCaustic" cx="30%" cy="25%" r="65%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.065"/>
+      <stop offset="55%" stop-color="#64d2ff" stop-opacity="0.025"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+      <animate attributeName="cx" values="22%;78%;22%" dur="12s" calcMode="spline" keySplines="0.42 0 0.58 1;0.42 0 0.58 1" repeatCount="indefinite"/>
+      <animate attributeName="cy" values="20%;75%;20%" dur="15s" calcMode="spline" keySplines="0.42 0 0.58 1;0.42 0 0.58 1" repeatCount="indefinite"/>
+    </radialGradient>
+    <linearGradient id="liquidEdgeHighlight" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.06"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.06"/>
+      <animate attributeName="x1" values="-40%;60%;-40%" dur="8s" calcMode="spline" keySplines="0.42 0 0.58 1;0.42 0 0.58 1" repeatCount="indefinite"/>
+      <animate attributeName="x2" values="40%;140%;40%" dur="8s" calcMode="spline" keySplines="0.42 0 0.58 1;0.42 0 0.58 1" repeatCount="indefinite"/>
     </linearGradient>
     <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
       <feGaussianBlur stdDeviation="2.5" result="b"/>
@@ -232,27 +241,35 @@ def build_dynamic_island(m: dict) -> str:
     <clipPath id="diClipV5">
       <rect x="{px}" y="{py}" width="{pw}" height="{ph}" rx="{r}"/>
     </clipPath>
-    <!-- Rotating prismatic ring gradient -->
-    <linearGradient id="prismRing" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#ff2d55" stop-opacity="0.6"/>
-      <stop offset="33%" stop-color="#0a84ff" stop-opacity="0.6"/>
-      <stop offset="66%" stop-color="#30d158" stop-opacity="0.6"/>
-      <stop offset="100%" stop-color="#ff2d55" stop-opacity="0.6"/>
+    <!-- Fluid Liquid Glass ambient caustics -->
+    <radialGradient id="diCausticLeft" cx="15%" cy="100%" r="55%">
+      <stop offset="0%" stop-color="#30d158" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+      <animate attributeName="cx" values="10%;26%;10%" dur="8s" calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>
+    </radialGradient>
+    <radialGradient id="diCausticRight" cx="85%" cy="100%" r="55%">
+      <stop offset="0%" stop-color="#0a84ff" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+      <animate attributeName="cx" values="90%;74%;90%" dur="9.5s" calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>
+    </radialGradient>
+    <linearGradient id="diRim" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.12"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.12"/>
+      <animate attributeName="x1" values="-30%;50%;-30%" dur="7s" calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>
+      <animate attributeName="x2" values="50%;130%;50%" dur="7s" calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>
     </linearGradient>
   </defs>
 
-  <!-- Pill background with entrance scale -->
+  <!-- Pill background with fluid liquid glass caustics -->
   <g clip-path="url(#diClipV5)">
     <rect x="{px}" y="{py}" width="{pw}" height="{ph}" fill="#000000"/>
-    <!-- Glass refraction sweep — smooth spline timing -->
-    <rect x="{px - 160}" y="{py}" width="130" height="{ph}" fill="url(#sheenSweep)" transform="skewX(-20)">
-      <animate attributeName="x" values="{px - 180};{px + pw + 100}" dur="6s"
-               calcMode="spline" keySplines="{EASE}" repeatCount="indefinite"/>
-    </rect>
+    <rect x="{px}" y="{py}" width="{pw}" height="{ph}" fill="url(#diCausticLeft)"/>
+    <rect x="{px}" y="{py}" width="{pw}" height="{ph}" fill="url(#diCausticRight)"/>
   </g>
 
-  <!-- Pill border -->
-  <rect x="{px}" y="{py}" width="{pw}" height="{ph}" rx="{r}" fill="none" stroke="#1c1c1e" stroke-width="1.5"/>
+  <!-- Fluid specular glass rim -->
+  <rect x="{px}" y="{py}" width="{pw}" height="{ph}" rx="{r}" fill="none" stroke="url(#diRim)" stroke-width="1.3"/>
 
   <!-- Pulsing green dot — smooth breathing with spline easing -->
   <circle cx="{px + 26}" cy="{h/2}" r="4.2" fill="#30d158" filter="url(#softGlow)" opacity="0">
@@ -327,14 +344,11 @@ def build_bio_widget() -> str:
   </defs>
   <g clip-path="url(#bioClip)">
     <rect x="1" y="1" width="{w-2}" height="{h-2}" rx="26" fill="url(#cardDark)"/>
-    <!-- Liquid Glass refraction sweep -->
-    <rect x="-180" y="0" width="150" height="{h}" fill="url(#sheenSweep)" transform="skewX(-18)">
-      <animate attributeName="x" values="-200;{w + 140}" dur="8s"
-               calcMode="spline" keySplines="{EASE}" repeatCount="indefinite"/>
-    </rect>
+    <!-- Fluid Liquid Glass internal caustic drift -->
+    <rect x="1" y="1" width="{w-2}" height="{h-2}" rx="26" fill="url(#liquidGlassCaustic)"/>
   </g>
   <rect x="1" y="1" width="{w-2}" height="{h-2}" rx="26" fill="none" stroke="url(#cardRim)" stroke-width="1.1"/>
-  <line x1="28" y1="2" x2="{w-28}" y2="2" stroke="#ffffff" stroke-opacity="0.28" stroke-width="0.9"/>
+  <line x1="28" y1="2" x2="{w-28}" y2="2" stroke="url(#liquidEdgeHighlight)" stroke-width="1.1"/>
 
   <!-- ABOUT label — fade in -->
   <text x="26" y="36" font-family="{FONT_SANS}" font-size="12" font-weight="600" letter-spacing="0.8" fill="#8e8e93" opacity="0">
@@ -454,6 +468,8 @@ def build_counter_widget(m: dict) -> str:
       <stop offset="0%" stop-color="#ffffff" stop-opacity="0.62"/>
       <stop offset="40%" stop-color="#ffffff" stop-opacity="0.22"/>
       <stop offset="100%" stop-color="#ffffff" stop-opacity="0.75"/>
+      <animate attributeName="x1" values="0%;50%;0%" dur="9s" calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>
+      <animate attributeName="x2" values="0%;100%;0%" dur="9s" calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>
     </linearGradient>
   </defs>
   <g clip-path="url(#meshClipV3)">
@@ -462,11 +478,6 @@ def build_counter_widget(m: dict) -> str:
     <rect width="{w}" height="{h}" fill="url(#blobBlueV3)"/>
     <rect width="{w}" height="{h}" fill="url(#blobPinkV3)"/>
     <rect width="{w}" height="{h}" fill="url(#blobWarmV3)"/>
-    <!-- Refraction sweep -->
-    <rect x="-140" y="0" width="100" height="{h}" fill="url(#sheenSweep)" transform="skewX(-18)">
-      <animate attributeName="x" values="-160;{w + 120}" dur="7s"
-               calcMode="spline" keySplines="{EASE}" repeatCount="indefinite"/>
-    </rect>
   </g>
   <!-- Glass rim -->
   <rect x="1.5" y="1.5" width="{w-3}" height="{h-3}" rx="25" fill="none" stroke="url(#meshRimV3)" stroke-width="1.4"/>
@@ -540,7 +551,8 @@ def build_rings_widget(m: dict) -> str:
     return f"""<svg fill="none" viewBox="0 0 {w} {h}" width="100%" xmlns="http://www.w3.org/2000/svg">
   {COMMON_DEFS}
   <rect x="1" y="1" width="{w-2}" height="{h-2}" rx="26" fill="url(#cardDark)" stroke="url(#cardRim)" stroke-width="1.1"/>
-  <line x1="26" y1="2" x2="{w-26}" y2="2" stroke="#ffffff" stroke-opacity="0.26" stroke-width="0.9"/>
+  <rect x="1" y="1" width="{w-2}" height="{h-2}" rx="26" fill="url(#liquidGlassCaustic)"/>
+  <line x1="26" y1="2" x2="{w-26}" y2="2" stroke="url(#liquidEdgeHighlight)" stroke-width="1.1"/>
   <text x="22" y="34" font-family="{FONT_SANS}" font-size="11.5" font-weight="600" letter-spacing="0.8" fill="#8e8e93" opacity="0">
     <animate attributeName="opacity" from="0" to="1" dur="0.4s" begin="0.1s" fill="freeze"/>
     ACTIVITY
@@ -631,7 +643,8 @@ def build_telemetry_row(m: dict) -> str:
   {COMMON_DEFS}
   <!-- Left card: Monthly Output -->
   <rect x="1" y="1" width="410" height="{h-2}" rx="26" fill="url(#cardDark)" stroke="url(#cardRim)" stroke-width="1.1"/>
-  <line x1="28" y1="2" x2="384" y2="2" stroke="#ffffff" stroke-opacity="0.26" stroke-width="0.9"/>
+  <rect x="1" y="1" width="410" height="{h-2}" rx="26" fill="url(#liquidGlassCaustic)"/>
+  <line x1="28" y1="2" x2="384" y2="2" stroke="url(#liquidEdgeHighlight)" stroke-width="1.1"/>
   <text x="26" y="34" font-family="{FONT_SANS}" font-size="12" font-weight="600" letter-spacing="0.8" fill="#8e8e93" opacity="0">
     <animate attributeName="opacity" from="0" to="1" dur="0.4s" begin="0.05s" fill="freeze"/>
     MONTHLY OUTPUT
@@ -640,7 +653,8 @@ def build_telemetry_row(m: dict) -> str:
 
   <!-- Right card: Contribution Pulse -->
   <rect x="427" y="1" width="412" height="{h-2}" rx="26" fill="url(#cardDark)" stroke="url(#cardRim)" stroke-width="1.1"/>
-  <line x1="454" y1="2" x2="812" y2="2" stroke="#ffffff" stroke-opacity="0.26" stroke-width="0.9"/>
+  <rect x="427" y="1" width="412" height="{h-2}" rx="26" fill="url(#liquidGlassCaustic)"/>
+  <line x1="454" y1="2" x2="812" y2="2" stroke="url(#liquidEdgeHighlight)" stroke-width="1.1"/>
   <text x="452" y="34" font-family="{FONT_SANS}" font-size="12" font-weight="600" letter-spacing="0.8" fill="#8e8e93" opacity="0">
     <animate attributeName="opacity" from="0" to="1" dur="0.4s" begin="0.05s" fill="freeze"/>
     CONTRIBUTION PULSE
@@ -803,7 +817,9 @@ def build_stack_spotlight() -> str:
                 f'<rect x="{tx:.1f}" y="{ty:.1f}" width="{sq}" height="{sq}" fill="{base_c}"/>'
                 f'{fill_layers}'
                 f'</g>'
-                f'<rect x="{tx:.1f}" y="{ty:.1f}" width="{sq}" height="{sq}" rx="18" fill="none" stroke="#ffffff" stroke-opacity="0.28" stroke-width="1.1"/>'
+                f'<rect x="{tx:.1f}" y="{ty:.1f}" width="{sq}" height="{sq}" rx="18" fill="none" stroke="#ffffff" stroke-opacity="0.28" stroke-width="1.1">'
+                f'<animate attributeName="stroke-opacity" values="0.18;0.38;0.18" dur="{4.5 + (col % 3) * 0.8:.1f}s" begin="{begin:.2f}s" calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>'
+                f'</rect>'
                 f'<svg x="{ix:.1f}" y="{iy:.1f}" width="38" height="38" viewBox="0 0 24 24">{ipath}</svg>'
                 f'</g>'
             )
@@ -882,18 +898,21 @@ def build_link_pill(title: str, c_left: str, c_right: str) -> str:
       <stop offset="35%" stop-color="#ffffff" stop-opacity="0.18"/>
       <stop offset="75%" stop-color="#ffffff" stop-opacity="0.42"/>
       <stop offset="100%" stop-color="#ffffff" stop-opacity="0.92"/>
+      <animate attributeName="x1" values="0%;45%;0%" dur="8s" calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>
+      <animate attributeName="x2" values="0%;85%;0%" dur="8s" calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>
     </linearGradient>
+    <radialGradient id="topCaustic_{uid}_v3" cx="25%" cy="0%" r="70%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+      <animate attributeName="cx" values="20%;80%;20%" dur="9s" calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>
+    </radialGradient>
   </defs>
   <g clip-path="url(#clip_{uid}_v3)">
     <rect width="{w}" height="{h}" fill="#050507"/>
     <rect width="{w}" height="{h}" fill="url(#horiz_{uid}_v3)"/>
     <rect width="{w}" height="{h}" fill="url(#vertFade_{uid}_v3)"/>
     <rect width="{w}" height="{h}" fill="url(#btmGlow_{uid}_v3)"/>
-    <!-- Refraction sweep with smooth spline -->
-    <rect x="-140" y="0" width="100" height="{h}" fill="url(#sheenSweep)" transform="skewX(-20)">
-      <animate attributeName="x" values="-160;{w + 120}" dur="5.5s"
-               calcMode="spline" keySplines="{EASE}" repeatCount="indefinite"/>
-    </rect>
+    <rect width="{w}" height="{h}" fill="url(#topCaustic_{uid}_v3)"/>
   </g>
   <rect x="1.5" y="1.5" width="{w-3}" height="{h-3}" rx="{r-1.5}" fill="none" stroke="url(#rim_{uid}_v3)" stroke-width="1.5"/>
 
@@ -921,15 +940,15 @@ def main():
     m = compute_metrics(data)
 
     outputs = {
-        "dynamic-island-v6.svg": build_dynamic_island(m),
-        "widget-bio-v3.svg": build_bio_widget(),
-        "widget-commits-v3.svg": build_counter_widget(m),
-        "widget-rings-v3.svg": build_rings_widget(m),
-        "widget-telemetry-v3.svg": build_telemetry_row(m),
-        "widget-mesh-stack-v3.svg": build_stack_spotlight(),
-        "link-elera-v3.svg": build_link_pill("Elera AI", "#ff5e3a", "#ffd166"),
-        "link-linkedin-v3.svg": build_link_pill("LinkedIn", "#0a84ff", "#bf5af2"),
-        "link-x-v3.svg": build_link_pill("X  @NightEdge707", "#30d158", "#64d2ff"),
+        "dynamic-island-v7.svg": build_dynamic_island(m),
+        "widget-bio-v4.svg": build_bio_widget(),
+        "widget-commits-v4.svg": build_counter_widget(m),
+        "widget-rings-v4.svg": build_rings_widget(m),
+        "widget-telemetry-v4.svg": build_telemetry_row(m),
+        "widget-mesh-stack-v4.svg": build_stack_spotlight(),
+        "link-elera-v4.svg": build_link_pill("Elera AI", "#ff5e3a", "#ffd166"),
+        "link-linkedin-v4.svg": build_link_pill("LinkedIn", "#0a84ff", "#bf5af2"),
+        "link-x-v4.svg": build_link_pill("X  @NightEdge707", "#30d158", "#64d2ff"),
     }
 
     for fname, svg in outputs.items():
