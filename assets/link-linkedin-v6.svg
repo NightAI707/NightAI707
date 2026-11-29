@@ -1,0 +1,101 @@
+<svg fill="none" viewBox="0 0 274 72" width="100%" xmlns="http://www.w3.org/2000/svg">
+  
+  <defs>
+    <linearGradient id="cardDark" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#16161a"/>
+      <stop offset="100%" stop-color="#0b0b0d"/>
+    </linearGradient>
+    <linearGradient id="cardRim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.18"/>
+      <animate attributeName="x1" values="0%;40%;0%" dur="9s" calcMode="spline" keySplines="0.42 0 0.58 1;0.42 0 0.58 1" repeatCount="indefinite"/>
+      <animate attributeName="y1" values="0%;25%;0%" dur="11s" calcMode="spline" keySplines="0.42 0 0.58 1;0.42 0 0.58 1" repeatCount="indefinite"/>
+    </linearGradient>
+    <linearGradient id="tideArea" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0a84ff" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#0a84ff" stop-opacity="0.0"/>
+    </linearGradient>
+    <radialGradient id="liquidGlassCaustic" cx="30%" cy="25%" r="65%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.065"/>
+      <stop offset="55%" stop-color="#64d2ff" stop-opacity="0.025"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+      <animate attributeName="cx" values="22%;78%;22%" dur="12s" calcMode="spline" keySplines="0.42 0 0.58 1;0.42 0 0.58 1" repeatCount="indefinite"/>
+      <animate attributeName="cy" values="20%;75%;20%" dur="15s" calcMode="spline" keySplines="0.42 0 0.58 1;0.42 0 0.58 1" repeatCount="indefinite"/>
+    </radialGradient>
+    <linearGradient id="liquidEdgeHighlight" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.06"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.06"/>
+      <animate attributeName="x1" values="-40%;60%;-40%" dur="8s" calcMode="spline" keySplines="0.42 0 0.58 1;0.42 0 0.58 1" repeatCount="indefinite"/>
+      <animate attributeName="x2" values="40%;140%;40%" dur="8s" calcMode="spline" keySplines="0.42 0 0.58 1;0.42 0 0.58 1" repeatCount="indefinite"/>
+    </linearGradient>
+    <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="bigGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="6" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <defs>
+    <clipPath id="clip_linkedin_v3">
+      <rect x="1.5" y="1.5" width="271" height="69" rx="34.5"/>
+    </clipPath>
+    <linearGradient id="horiz_linkedin_v3" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0a84ff" stop-opacity="0.92"/>
+      <stop offset="48%" stop-color="#0a84ff" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#bf5af2" stop-opacity="0.92"/>
+    </linearGradient>
+    <linearGradient id="vertFade_linkedin_v3" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.94"/>
+      <stop offset="32%" stop-color="#000000" stop-opacity="0.55"/>
+      <stop offset="64%" stop-color="#000000" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.24"/>
+    </linearGradient>
+    <radialGradient id="btmGlow_linkedin_v3" cx="50%" cy="100%" r="75%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.46"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+      <animate attributeName="cx" values="30%;70%;30%" dur="7s"
+               calcMode="spline" keySplines="0.42 0 0.58 1;0.42 0 0.58 1" repeatCount="indefinite"/>
+    </radialGradient>
+    <linearGradient id="rim_linkedin_v3" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.55"/>
+      <stop offset="35%" stop-color="#ffffff" stop-opacity="0.18"/>
+      <stop offset="75%" stop-color="#ffffff" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.92"/>
+      <animate attributeName="x1" values="0%;45%;0%" dur="8s" calcMode="spline" keySplines="0.42 0 0.58 1;0.42 0 0.58 1" repeatCount="indefinite"/>
+      <animate attributeName="x2" values="0%;85%;0%" dur="8s" calcMode="spline" keySplines="0.42 0 0.58 1;0.42 0 0.58 1" repeatCount="indefinite"/>
+    </linearGradient>
+    <radialGradient id="topCaustic_linkedin_v3" cx="25%" cy="0%" r="70%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+      <animate attributeName="cx" values="20%;80%;20%" dur="9s" calcMode="spline" keySplines="0.42 0 0.58 1;0.42 0 0.58 1" repeatCount="indefinite"/>
+    </radialGradient>
+  </defs>
+  <g clip-path="url(#clip_linkedin_v3)">
+    <rect width="274" height="72" fill="#000000"/>
+    <rect width="274" height="72" fill="url(#horiz_linkedin_v3)"/>
+    <rect width="274" height="72" fill="url(#vertFade_linkedin_v3)"/>
+    <rect width="274" height="72" fill="url(#btmGlow_linkedin_v3)"/>
+    <rect width="274" height="72" fill="url(#topCaustic_linkedin_v3)"/>
+  </g>
+  <rect x="1.5" y="1.5" width="271" height="69" rx="34.5" fill="none" stroke="url(#rim_linkedin_v3)" stroke-width="1.5"/>
+
+  <!-- Label with fade-in -->
+  <text x="28" y="42" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', sans-serif" font-size="17" font-weight="500" letter-spacing="-0.2" fill="#f5f5f7" opacity="0">
+    <animate attributeName="opacity" from="0" to="1" dur="0.5s" begin="0.1s" fill="freeze"/>
+    LinkedIn
+  </text>
+
+  <!-- Arrow circle -->
+  <circle cx="238" cy="36.0" r="22" fill="#ffffff"/>
+  <!-- Arrow with smooth nudge animation (spline easing) -->
+  <path d="M230 36.0 H246 M240 30.0 L246 36.0 L240 42.0" stroke="#bf5af2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <animateTransform attributeName="transform" type="translate" values="0,0; 3,0; 0,0" dur="2.8s"
+                      calcMode="spline" keySplines="0.42 0 0.58 1;0.42 0 0.58 1" repeatCount="indefinite"/>
+  </path>
+</svg>
