@@ -703,7 +703,7 @@ def build_stack_spotlight() -> str:
         ("#03101a", "#2496ED", ("50%", "78%"), "#0DB7ED", ("50%", "90%"), "dark_top"),   # 8: Docker (Docker Blue)
         ("#140603", "#F1502F", ("22%", "22%"), "#DE4C36", ("78%", "76%"), "dual"),       # 9: Git (Git Orange-Red)
         ("#04041a", "#3b82f6", ("10%", "15%"), "#1d4ed8", ("88%", "85%"), "dark_core"),  # 10: Lua (Lua Navy/Blue)
-        ("#041218", "#00C4CC", ("50%", "50%"), "#7D2AE8", ("50%", "50%"), "core_glow"),  # 11: Canva (Teal + Purple)
+        ("#03101c", "#0078D4", ("50%", "50%"), "#00BCF2", ("50%", "50%"), "core_glow"),  # 11: Windows (Windows Blue + Cyan)
         ("#031318", "#06B6D4", ("50%", "85%"), "#38BDF8", ("15%", "65%"), "dark_top"),   # 12: Tailwind CSS (Cyan/Sky)
         ("#030f1a", "#00A2FF", ("18%", "15%"), "#0074BD", ("68%", "78%"), "dual"),       # 13: 3D Cube (Blue)
         ("#030f1a", "#00A2FF", ("50%", "78%"), "#38BDF8", ("50%", "90%"), "dark_top"),   # 14: Roblox Studio (Studio Blue)
@@ -726,7 +726,7 @@ def build_stack_spotlight() -> str:
         '<path fill="#ffffff" d="M13 8h2v2h-2V8zm-3 0h2v2h-2V8zm0-3h2v2h-2V5zm-3 3h2v2H7V8zm-3 0h2v2H4V8zm3-3h2v2H7V5zm14.5 5.4c-.5-.4-1.6-.5-2.3-.3-.2-1.3-1-2.3-2-2.8l-.4-.2-.2.4c-.3.6-.4 1.5-.1 2.2.2.5.6.9 1 1.2H2.2l-.1.6c-.2 1.8.3 3.7 1.4 5 1.1 1.3 2.8 2 4.9 2 4.4 0 7.7-2 9.4-5.7.6 0 2-.1 2.7-1.3.1-.1.5-.8.2-1.1z"/>',
         '<path fill="#ffffff" d="M21.6 11.1L12.9 2.4a1.3 1.3 0 0 0-1.8 0L9.3 4.2l2.3 2.3a1.5 1.5 0 0 1 1.9 1.9l2.2 2.2a1.5 1.5 0 1 1-.9.9l-2.1-2.1v5.5a1.5 1.5 0 1 1-1.2 0V9.3a1.5 1.5 0 0 1-.8-2L8.4 5 2.4 11a1.3 1.3 0 0 0 0 1.8l8.7 8.7a1.3 1.3 0 0 0 1.8 0l8.7-8.7a1.3 1.3 0 0 0 0-1.7z"/>',
         '<circle cx="12" cy="12.5" r="8" fill="#ffffff" fill-opacity="0.18" stroke="#ffffff" stroke-width="1.5"/><circle cx="14.5" cy="9.5" r="2.2" fill="#ffffff"/><circle cx="19" cy="5.5" r="2" fill="#ffffff"/>',
-        '<circle cx="12" cy="12" r="9.5" fill="#ffffff" fill-opacity="0.16" stroke="#ffffff" stroke-width="1.5"/><path d="M15.2 9.4c-.5-.9-1.4-1.4-2.5-1.4-2.1 0-3.7 2-3.7 4.4 0 2 1.2 3.3 2.9 3.3 1.3 0 2.3-.7 3-1.8" stroke="#ffffff" stroke-width="2" stroke-linecap="round" fill="none"/>',
+        '<path fill="#ffffff" d="M3 3h8.5v8.5H3V3zm9.5 0H21v8.5h-8.5V3zM3 12.5h8.5V21H3v-8.5zm9.5 0H21V21h-8.5v-8.5z"/>',
         '<path fill="#ffffff" d="M12 6c-3 0-4.8 1.5-5.5 4.5 1.1-1.5 2.4-2 3.8-1.7.8.2 1.4.8 2.1 1.5 1.1 1.1 2.3 2.4 5.1 2.4 3 0 4.8-1.5 5.5-4.5-1.1 1.5-2.4 2-3.8 1.7-.8-.2-1.4-.8-2.1-1.5C16 7.3 14.8 6 12 6zm-5.5 6.8c-3 0-4.8 1.5-5.5 4.5 1.1-1.5 2.4-2 3.8-1.7.8.2 1.4.8 2.1 1.5 1.1 1.1 2.3 2.4 5.1 2.4 3 0 4.8-1.5 5.5-4.5-1.1 1.5-2.4 2-3.8 1.7-.8-.2-1.4-.8-2.1-1.5-1.1-1.1-2.3-2.4-5.1-2.4z"/>',
         '<path fill="#ffffff" d="M12 2L2 7v10l10 5 10-5V7L12 2zm0 2.5L19.5 8.5 12 12.5 4.5 8.5 12 4.5z"/>',
         '<path fill="#ffffff" fill-rule="evenodd" d="M6.4 2.4L21.6 6.4 17.6 21.6 2.4 17.6 6.4 2.4zm3.9 7.9l3.4.9-.9 3.4-3.4-.9.9-3.4z"/>',
@@ -740,14 +740,15 @@ def build_stack_spotlight() -> str:
     sq = 72
     gap_x = 12
     gap_y = 12
-    total_w = 10 * sq + 9 * gap_x
-    sx = (w - total_w) / 2
+    pitch = sq + gap_x  # 84px per column -> 10 columns = 840px seamless loop
+    strip_w = 10 * pitch
+    sx = gap_x / 2      # 6px left margin so strip is evenly spaced
     col_offsets = [24, 6, 32, 10, 26, 2, 22, 8, 28, 14]
 
     defs_extra = []
     cols_svg = []
     for col in range(10):
-        tx = sx + col * (sq + gap_x)
+        tx = sx + col * pitch
         base_y = 110 + col_offsets[col]
 
         # Levitation: longer, smoother, with spline easing
@@ -760,40 +761,58 @@ def build_stack_spotlight() -> str:
             ipath = icons[idx]
             ty = base_y + row * (sq + gap_y)
             uid = f"mesh_{idx}"
-            entrance_delay = f"{0.08 * idx:.2f}s"
+            entrance_delay = f"{0.05 * idx:.2f}s"
 
             if mode == "dark_core":
                 grad = (
-                    f'<radialGradient id="{uid}_a" cx="50%" cy="50%" r="65%">'
+                    f'<radialGradient id="{uid}_a" cx="50%" cy="50%" r="62%">'
                     f'<stop offset="0%" stop-color="#09020e" stop-opacity="0.96"/>'
-                    f'<stop offset="55%" stop-color="{b2c}" stop-opacity="0.75"/>'
+                    f'<stop offset="55%" stop-color="{b2c}" stop-opacity="0.78"/>'
                     f'<stop offset="100%" stop-color="{b1c}" stop-opacity="0.98"/>'
+                    f'<animate attributeName="r" values="55%;74%;55%" dur="5.5s" begin="{begin:.2f}s" '
+                    f'calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>'
+                    f'<animate attributeName="cx" values="43%;57%;43%" dur="7s" begin="{begin:.2f}s" '
+                    f'calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>'
+                    f'<animate attributeName="cy" values="44%;56%;44%" dur="6s" begin="{begin:.2f}s" '
+                    f'calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>'
                     f'</radialGradient>'
                 )
             elif mode == "core_glow":
                 grad = (
-                    f'<radialGradient id="{uid}_a" cx="50%" cy="50%" r="55%">'
+                    f'<radialGradient id="{uid}_a" cx="50%" cy="50%" r="54%">'
                     f'<stop offset="0%" stop-color="{b2c}" stop-opacity="0.98"/>'
                     f'<stop offset="48%" stop-color="{b1c}" stop-opacity="0.88"/>'
                     f'<stop offset="100%" stop-color="{base_c}" stop-opacity="0.98"/>'
-                    # Mesh color breathing
-                    f'<animate attributeName="r" values="55%;65%;55%" dur="6s" '
+                    f'<animate attributeName="r" values="48%;70%;48%" dur="5s" begin="{begin:.2f}s" '
+                    f'calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>'
+                    f'<animate attributeName="cx" values="42%;58%;42%" dur="6.5s" begin="{begin:.2f}s" '
+                    f'calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>'
+                    f'<animate attributeName="cy" values="42%;58%;42%" dur="7.5s" begin="{begin:.2f}s" '
                     f'calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>'
                     f'</radialGradient>'
                 )
             else:
+                b1x_v = int(b1x[:-1])
+                b1y_v = int(b1y[:-1])
+                b2x_v = int(b2x[:-1])
+                b2y_v = int(b2y[:-1])
                 grad = (
-                    f'<radialGradient id="{uid}_a" cx="{b1x}" cy="{b1y}" r="68%">'
+                    f'<radialGradient id="{uid}_a" cx="{b1x}" cy="{b1y}" r="66%">'
                     f'<stop offset="0%" stop-color="{b1c}" stop-opacity="0.96"/>'
                     f'<stop offset="100%" stop-color="{base_c}" stop-opacity="0"/>'
-                    # Blob drift animation
-                    f'<animate attributeName="cx" values="{b1x};{int(b1x[:-1])+15}%;{b1x}" dur="8s" '
+                    f'<animate attributeName="cx" values="{max(5, b1x_v-16)}%;{min(95, b1x_v+20)}%;{max(5, b1x_v-16)}%" dur="6.5s" begin="{begin:.2f}s" '
+                    f'calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>'
+                    f'<animate attributeName="cy" values="{max(5, b1y_v-14)}%;{min(95, b1y_v+14)}%;{max(5, b1y_v-14)}%" dur="7.5s" begin="{begin:.2f}s" '
+                    f'calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>'
+                    f'<animate attributeName="r" values="58%;78%;58%" dur="6s" begin="{begin:.2f}s" '
                     f'calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>'
                     f'</radialGradient>'
                     f'<radialGradient id="{uid}_b" cx="{b2x}" cy="{b2y}" r="62%">'
                     f'<stop offset="0%" stop-color="{b2c}" stop-opacity="0.92"/>'
                     f'<stop offset="100%" stop-color="{base_c}" stop-opacity="0"/>'
-                    f'<animate attributeName="cy" values="{b2y};{int(b2y[:-1])-12}%;{b2y}" dur="9s" '
+                    f'<animate attributeName="cx" values="{min(95, b2x_v+16)}%;{max(5, b2x_v-20)}%;{min(95, b2x_v+16)}%" dur="7.5s" begin="{begin:.2f}s" '
+                    f'calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>'
+                    f'<animate attributeName="cy" values="{min(95, b2y_v+14)}%;{max(5, b2y_v-16)}%;{min(95, b2y_v+14)}%" dur="6.5s" begin="{begin:.2f}s" '
                     f'calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>'
                     f'</radialGradient>'
                 )
@@ -844,6 +863,14 @@ def build_stack_spotlight() -> str:
       <stop offset="0%" stop-color="#000000" stop-opacity="0"/>
       <stop offset="100%" stop-color="#000000" stop-opacity="0.88"/>
     </linearGradient>
+    <linearGradient id="leftEdgeFade" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="rightEdgeFade" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.95"/>
+    </linearGradient>
     {''.join(defs_extra)}
   </defs>
   <g clip-path="url(#stackClipV3)">
@@ -854,8 +881,17 @@ def build_stack_spotlight() -> str:
                calcMode="spline" keySplines="{EASE_OUT}" fill="freeze"/>
       Core Stack
     </text>
-    {''.join(cols_svg)}
+    <!-- Seamless infinite horizontal carousel -->
+    <g>
+      <animateTransform attributeName="transform" type="translate" from="0 0" to="-{strip_w} 0" dur="22s" repeatCount="indefinite"/>
+      <g id="stackStrip">
+        {''.join(cols_svg)}
+      </g>
+      <use href="#stackStrip" x="{strip_w}"/>
+    </g>
     <rect width="{w}" height="{h}" fill="url(#bottomFadeV3)"/>
+    <rect x="0" y="90" width="44" height="{h-90}" fill="url(#leftEdgeFade)"/>
+    <rect x="{w-44}" y="90" width="44" height="{h-90}" fill="url(#rightEdgeFade)"/>
   </g>
   <rect x="1" y="1" width="{w-2}" height="{h-2}" rx="28" fill="none" stroke="url(#cardRim)" stroke-width="1.2"/>
 </svg>
@@ -945,7 +981,7 @@ def main():
         "widget-commits-v4.svg": build_counter_widget(m),
         "widget-rings-v4.svg": build_rings_widget(m),
         "widget-telemetry-v4.svg": build_telemetry_row(m),
-        "widget-mesh-stack-v5.svg": build_stack_spotlight(),
+        "widget-mesh-stack-v6.svg": build_stack_spotlight(),
         "link-elera-v4.svg": build_link_pill("Elera AI", "#ff5e3a", "#ffd166"),
         "link-linkedin-v4.svg": build_link_pill("LinkedIn", "#0a84ff", "#bf5af2"),
         "link-x-v4.svg": build_link_pill("X  @NightEdge707", "#30d158", "#64d2ff"),
