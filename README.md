@@ -25,9 +25,9 @@
 <img src="https://raw.githubusercontent.com/NightAI707/NightAI707/main/assets/widget-mesh-stack-v6.svg" alt="Core Stack" width="100%" />
 
 <p align="center">
-  <a href="https://github.com/NightAI707"><img src="https://raw.githubusercontent.com/NightAI707/NightAI707/main/assets/link-elera-v4.svg" alt="Elera AI" width="32%" /></a>
-  <a href="https://www.linkedin.com/in/night-edge-667aa32b4/"><img src="https://raw.githubusercontent.com/NightAI707/NightAI707/main/assets/link-linkedin-v4.svg" alt="LinkedIn" width="32%" /></a>
-  <a href="https://x.com/NightEdge707"><img src="https://raw.githubusercontent.com/NightAI707/NightAI707/main/assets/link-x-v4.svg" alt="X" width="32%" /></a>
+  <a href="https://github.com/NightAI707"><img src="https://raw.githubusercontent.com/NightAI707/NightAI707/main/assets/link-elera-v5.svg" alt="Elera AI" width="32%" /></a>
+  <a href="https://www.linkedin.com/in/night-edge-667aa32b4/"><img src="https://raw.githubusercontent.com/NightAI707/NightAI707/main/assets/link-linkedin-v5.svg" alt="LinkedIn" width="32%" /></a>
+  <a href="https://x.com/NightEdge707"><img src="https://raw.githubusercontent.com/NightAI707/NightAI707/main/assets/link-x-v5.svg" alt="X" width="32%" /></a>
 </p>
 
 </div>

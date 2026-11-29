@@ -955,19 +955,19 @@ def build_link_pill(title: str, c_left: str, c_right: str) -> str:
       <rect x="1.5" y="1.5" width="{w-3}" height="{h-3}" rx="{r-1.5}"/>
     </clipPath>
     <linearGradient id="horiz_{uid}_v3" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="{c_left}"/>
-      <stop offset="48%" stop-color="{c_left}" stop-opacity="0.55"/>
-      <stop offset="100%" stop-color="{c_right}"/>
+      <stop offset="0%" stop-color="{c_left}" stop-opacity="0.72"/>
+      <stop offset="48%" stop-color="#000000" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="{c_right}" stop-opacity="0.72"/>
     </linearGradient>
     <linearGradient id="vertFade_{uid}_v3" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#050507" stop-opacity="0.88"/>
-      <stop offset="28%" stop-color="#050507" stop-opacity="0.45"/>
-      <stop offset="60%" stop-color="#050507" stop-opacity="0.0"/>
-      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.96"/>
+      <stop offset="42%" stop-color="#000000" stop-opacity="0.78"/>
+      <stop offset="72%" stop-color="#000000" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.16"/>
     </linearGradient>
     <radialGradient id="btmGlow_{uid}_v3" cx="50%" cy="100%" r="75%">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.52"/>
-      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.14"/>
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.32"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.08"/>
       <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
       <animate attributeName="cx" values="30%;70%;30%" dur="7s"
                calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>
@@ -981,13 +981,13 @@ def build_link_pill(title: str, c_left: str, c_right: str) -> str:
       <animate attributeName="x2" values="0%;85%;0%" dur="8s" calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>
     </linearGradient>
     <radialGradient id="topCaustic_{uid}_v3" cx="25%" cy="0%" r="70%">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.18"/>
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.10"/>
       <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
       <animate attributeName="cx" values="20%;80%;20%" dur="9s" calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>
     </radialGradient>
   </defs>
   <g clip-path="url(#clip_{uid}_v3)">
-    <rect width="{w}" height="{h}" fill="#050507"/>
+    <rect width="{w}" height="{h}" fill="#000000"/>
     <rect width="{w}" height="{h}" fill="url(#horiz_{uid}_v3)"/>
     <rect width="{w}" height="{h}" fill="url(#vertFade_{uid}_v3)"/>
     <rect width="{w}" height="{h}" fill="url(#btmGlow_{uid}_v3)"/>
@@ -1025,9 +1025,9 @@ def main():
         "widget-rings-v4.svg": build_rings_widget(m),
         "widget-telemetry-v5.svg": build_telemetry_row(m),
         "widget-mesh-stack-v6.svg": build_stack_spotlight(),
-        "link-elera-v4.svg": build_link_pill("Elera AI", "#ff5e3a", "#ffd166"),
-        "link-linkedin-v4.svg": build_link_pill("LinkedIn", "#0a84ff", "#bf5af2"),
-        "link-x-v4.svg": build_link_pill("X  @NightEdge707", "#30d158", "#64d2ff"),
+        "link-elera-v5.svg": build_link_pill("Elera AI", "#ff5e3a", "#ffd166"),
+        "link-linkedin-v5.svg": build_link_pill("LinkedIn", "#0a84ff", "#bf5af2"),
+        "link-x-v5.svg": build_link_pill("X", "#30d158", "#64d2ff"),
     }
 
     for fname, svg in outputs.items():
