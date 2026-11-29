@@ -570,37 +570,68 @@ def build_telemetry_row(m: dict) -> str:
     w, h = 840, 184
     bars = m["month_bars"]
     max_v = max([v for _, v in bars] + [1])
-    bar_colors = ["#30d158", "#ffd60a", "#ff9f0a", "#ff6b35", "#ff2d55", "#bf5af2", "#5e5ce6", "#0a84ff"]
+    total_8m = sum(v for _, v in bars)
 
     left_bars = []
     bx0 = 32
+    bar_top = 64
+    bar_h = 72
+    bar_bottom = bar_top + bar_h  # 136
     for i, (lbl, val) in enumerate(bars):
         bx = bx0 + i * 44
-        bh = 10 if val == 0 else max(14, round((val / max_v) * 78))
-        by = 136 - bh
-        col = bar_colors[i % len(bar_colors)]
-        delay = f"{0.15 + i * 0.1:.2f}s"
+        delay = f"{0.12 + i * 0.08:.2f}s"
+        val_delay = f"{0.6 + i * 0.08:.2f}s"
 
-        # Bars draw-up from bottom with spline easing
-        left_bars.append(
-            f'<rect x="{bx}" y="58" width="22" height="78" rx="11" fill="#1c1c1e"/>'
-            f'<rect x="{bx}" y="136" width="22" height="0" rx="11" fill="{col}" fill-opacity="{0.25 if val == 0 else 0.95}">'
-            # Draw-up entrance
-            f'<animate attributeName="height" from="0" to="{bh}" dur="1s" begin="{delay}" '
-            f'calcMode="spline" keySplines="{EASE_OUT}" fill="freeze"/>'
-            f'<animate attributeName="y" from="136" to="{by}" dur="1s" begin="{delay}" '
-            f'calcMode="spline" keySplines="{EASE_OUT}" fill="freeze"/>'
-            # Subtle breathing after entrance (only for non-zero)
-            + (f'<animate attributeName="height" values="{bh};{max(12, bh-5)};{bh}" dur="3.5s" begin="1.5s" '
-               f'calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>'
-               f'<animate attributeName="y" values="{by};{136 - max(12, bh-5)};{by}" dur="3.5s" begin="1.5s" '
-               f'calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>'
-               if val > 0 else '') +
-            f'</rect>'
-            f'<text x="{bx+11}" y="156" text-anchor="middle" font-family="{FONT_MONO}" font-size="10" fill="#8e8e93" opacity="0">'
-            f'<animate attributeName="opacity" from="0" to="1" dur="0.4s" begin="{float(delay[:-1]) + 0.5:.2f}s" fill="freeze"/>'
-            f'{lbl}</text>'
+        # Subtle glass track capsule
+        track = (
+            f'<rect x="{bx}" y="{bar_top}" width="22" height="{bar_h}" rx="11" '
+            f'fill="#ffffff" fill-opacity="0.04" stroke="#ffffff" stroke-opacity="0.06" stroke-width="0.8"/>'
         )
+
+        if val > 0:
+            bh = max(18, round((val / max_v) * bar_h))
+            by = bar_bottom - bh
+            bar_fill = (
+                f'<rect x="{bx}" y="{bar_bottom}" width="22" height="0" rx="11" fill="url(#activeBarGrad)" filter="url(#softGlow)">'
+                f'<animate attributeName="height" from="0" to="{bh}" dur="0.95s" begin="{delay}" '
+                f'calcMode="spline" keySplines="{EASE_OUT}" fill="freeze"/>'
+                f'<animate attributeName="y" from="{bar_bottom}" to="{by}" dur="0.95s" begin="{delay}" '
+                f'calcMode="spline" keySplines="{EASE_OUT}" fill="freeze"/>'
+                f'<animate attributeName="height" values="{bh};{max(14, bh-4)};{bh}" dur="4s" begin="1.6s" '
+                f'calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>'
+                f'<animate attributeName="y" values="{by};{bar_bottom - max(14, bh-4)};{by}" dur="4s" begin="1.6s" '
+                f'calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>'
+                f'</rect>'
+            )
+            val_lbl = (
+                f'<text x="{bx+11}" y="{by - 6}" text-anchor="middle" font-family="{FONT_MONO}" font-size="10.5" font-weight="600" fill="#ffffff" opacity="0">'
+                f'<animate attributeName="opacity" from="0" to="1" dur="0.4s" begin="{val_delay}" fill="freeze"/>'
+                f'{val}</text>'
+            )
+            month_lbl = (
+                f'<text x="{bx+11}" y="156" text-anchor="middle" font-family="{FONT_MONO}" font-size="10" font-weight="600" fill="#f5f5f7" opacity="0">'
+                f'<animate attributeName="opacity" from="0" to="1" dur="0.4s" begin="{val_delay}" fill="freeze"/>'
+                f'{lbl}</text>'
+            )
+        else:
+            # Clean minimal Apple Screen-Time style baseline indicator for 0-commit months
+            bar_fill = (
+                f'<rect x="{bx+4}" y="{bar_bottom - 6}" width="14" height="4" rx="2" fill="#ffffff" fill-opacity="0.14" opacity="0">'
+                f'<animate attributeName="opacity" from="0" to="1" dur="0.5s" begin="{delay}" fill="freeze"/>'
+                f'</rect>'
+            )
+            val_lbl = (
+                f'<text x="{bx+11}" y="{bar_bottom - 12}" text-anchor="middle" font-family="{FONT_MONO}" font-size="9" fill="#636366" opacity="0">'
+                f'<animate attributeName="opacity" from="0" to="0.7" dur="0.4s" begin="{val_delay}" fill="freeze"/>'
+                f'0</text>'
+            )
+            month_lbl = (
+                f'<text x="{bx+11}" y="156" text-anchor="middle" font-family="{FONT_MONO}" font-size="10" fill="#636366" opacity="0">'
+                f'<animate attributeName="opacity" from="0" to="1" dur="0.4s" begin="{val_delay}" fill="freeze"/>'
+                f'{lbl}</text>'
+            )
+
+        left_bars.append(track + bar_fill + val_lbl + month_lbl)
 
     weekly = m["weekly_totals"]
     max_w = max([v for _, v in weekly] + [1])
@@ -641,6 +672,12 @@ def build_telemetry_row(m: dict) -> str:
 
     return f"""<svg fill="none" viewBox="0 0 {w} {h}" width="100%" xmlns="http://www.w3.org/2000/svg">
   {COMMON_DEFS}
+  <defs>
+    <linearGradient id="activeBarGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#64d2ff"/>
+      <stop offset="100%" stop-color="#0a84ff"/>
+    </linearGradient>
+  </defs>
   <!-- Left card: Monthly Output -->
   <rect x="1" y="1" width="410" height="{h-2}" rx="26" fill="url(#cardDark)" stroke="url(#cardRim)" stroke-width="1.1"/>
   <rect x="1" y="1" width="410" height="{h-2}" rx="26" fill="url(#liquidGlassCaustic)"/>
@@ -649,6 +686,12 @@ def build_telemetry_row(m: dict) -> str:
     <animate attributeName="opacity" from="0" to="1" dur="0.4s" begin="0.05s" fill="freeze"/>
     MONTHLY OUTPUT
   </text>
+  <text x="384" y="34" text-anchor="end" font-family="{FONT_SANS}" font-size="12" font-weight="600" fill="#0a84ff" opacity="0">
+    <animate attributeName="opacity" from="0" to="1" dur="0.4s" begin="0.15s" fill="freeze"/>
+    {total_8m} Commits · 8M
+  </text>
+  <line x1="28" y1="100" x2="384" y2="100" stroke="#ffffff" stroke-opacity="0.05" stroke-dasharray="3 4" stroke-width="1"/>
+  <line x1="28" y1="64" x2="384" y2="64" stroke="#ffffff" stroke-opacity="0.05" stroke-dasharray="3 4" stroke-width="1"/>
   {''.join(left_bars)}
 
   <!-- Right card: Contribution Pulse -->
@@ -980,7 +1023,7 @@ def main():
         "widget-bio-v4.svg": build_bio_widget(),
         "widget-commits-v4.svg": build_counter_widget(m),
         "widget-rings-v4.svg": build_rings_widget(m),
-        "widget-telemetry-v4.svg": build_telemetry_row(m),
+        "widget-telemetry-v5.svg": build_telemetry_row(m),
         "widget-mesh-stack-v6.svg": build_stack_spotlight(),
         "link-elera-v4.svg": build_link_pill("Elera AI", "#ff5e3a", "#ffd166"),
         "link-linkedin-v4.svg": build_link_pill("LinkedIn", "#0a84ff", "#bf5af2"),

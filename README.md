@@ -20,7 +20,7 @@
   <img src="https://raw.githubusercontent.com/NightAI707/NightAI707/main/assets/widget-rings-v4.svg" alt="Activity Rings" width="24.5%" />
 </p>
 
-<img src="https://raw.githubusercontent.com/NightAI707/NightAI707/main/assets/widget-telemetry-v4.svg" alt="Monthly Output & Contribution Pulse" width="100%" />
+<img src="https://raw.githubusercontent.com/NightAI707/NightAI707/main/assets/widget-telemetry-v5.svg" alt="Monthly Output & Contribution Pulse" width="100%" />
 
 <img src="https://raw.githubusercontent.com/NightAI707/NightAI707/main/assets/widget-mesh-stack-v6.svg" alt="Core Stack" width="100%" />
 
