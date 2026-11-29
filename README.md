@@ -2,7 +2,7 @@
 
 <br/>
 
-<img src="https://raw.githubusercontent.com/NightAI707/NightAI707/main/assets/night-edge-hero.svg" alt="Night Edge" width="560" />
+<img src="https://raw.githubusercontent.com/NightAI707/NightAI707/main/assets/night-edge-hero-v2.svg" alt="Night Edge" width="560" />
 <h4>AI Engineer &nbsp;·&nbsp; Founder at Elera AI &nbsp;·&nbsp; IIT Patna</h4>
 
 <p>

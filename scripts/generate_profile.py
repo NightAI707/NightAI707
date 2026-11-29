@@ -1021,19 +1021,19 @@ def build_title_svg() -> str:
     w, h = 840, 152
 
     # Custom faceted cyber-mecha glyphs in 0..72 height, slanted via skewX(-24)
-    # Tightly spaced with sharp triangular spurs and beveled terminals
+    # Centered horizontally at x=420 (visual span ~95..745 -> midpoint 420)
     glyphs = [
         # (x_offset, path_d)
-        (82,  "M-10,0 L16,0 L42,42 L42,0 L58,0 L58,72 L36,72 L12,30 L12,72 L-4,72 L-4,14 Z"),  # N (top-left spur)
-        (148, "M0,0 L18,0 L18,72 L0,72 Z"),  # I
-        (174, "M12,0 L64,0 L56,15 L18,15 L18,57 L48,57 L48,43 L30,43 L36,30 L64,30 L64,72 L8,72 L0,62 L0,12 Z"),  # G
-        (246, "M0,0 L17,0 L17,28 L45,28 L45,0 L62,0 L62,72 L45,72 L45,43 L17,43 L17,72 L0,72 Z"),  # H
-        (316, "M-8,0 L64,0 L56,15 L36,15 L36,72 L19,72 L19,15 L0,15 Z"),  # T (left spur)
+        (131, "M-10,0 L16,0 L42,42 L42,0 L58,0 L58,72 L36,72 L12,30 L12,72 L-4,72 L-4,14 Z"),  # N (top-left spur)
+        (197, "M0,0 L18,0 L18,72 L0,72 Z"),  # I
+        (223, "M12,0 L64,0 L56,15 L18,15 L18,57 L48,57 L48,43 L30,43 L36,30 L64,30 L64,72 L8,72 L0,62 L0,12 Z"),  # G
+        (295, "M0,0 L17,0 L17,28 L45,28 L45,0 L62,0 L62,72 L45,72 L45,43 L17,43 L17,72 L0,72 Z"),  # H
+        (365, "M-8,0 L64,0 L56,15 L36,15 L36,72 L19,72 L19,15 L0,15 Z"),  # T (left spur)
         # --- WORD GAP ---
-        (406, "M10,0 L68,0 L60,15 L18,15 L18,29 L54,29 L48,42 L18,42 L18,57 L64,57 L58,72 L0,72 L0,12 Z"),  # E
-        (480, "M0,0 L50,0 L64,14 L64,58 L50,72 L0,72 Z M17,15 L17,57 L44,57 L47,52 L47,20 L44,15 Z"),  # D
-        (552, "M12,0 L64,0 L56,15 L18,15 L18,57 L48,57 L48,43 L30,43 L36,30 L64,30 L64,72 L8,72 L0,62 L0,12 Z"),  # G
-        (624, "M10,0 L72,0 L64,15 L18,15 L18,29 L54,29 L48,42 L18,42 L18,57 L74,57 L82,72 L0,72 L0,12 Z"),  # E (bottom-right spur)
+        (455, "M10,0 L68,0 L60,15 L18,15 L18,29 L54,29 L48,42 L18,42 L18,57 L64,57 L58,72 L0,72 L0,12 Z"),  # E
+        (529, "M0,0 L50,0 L64,14 L64,58 L50,72 L0,72 Z M17,15 L17,57 L44,57 L47,52 L47,20 L44,15 Z"),  # D
+        (601, "M12,0 L64,0 L56,15 L18,15 L18,57 L48,57 L48,43 L30,43 L36,30 L64,30 L64,72 L8,72 L0,62 L0,12 Z"),  # G
+        (673, "M10,0 L72,0 L64,15 L18,15 L18,29 L54,29 L48,42 L18,42 L18,57 L74,57 L82,72 L0,72 L0,12 Z"),  # E (bottom-right spur)
     ]
 
     wire_elems = []
@@ -1063,11 +1063,11 @@ def build_title_svg() -> str:
 
     # Pixel/fragment emergence blocks (0.0s - 0.85s)
     px_blocks = [
-        (95, 48, 14, 5, "0.02s"), (125, 96, 18, 4, "0.06s"), (168, 62, 12, 5, "0.10s"),
-        (210, 108, 22, 4, "0.14s"), (265, 44, 16, 5, "0.18s"), (320, 88, 20, 4, "0.22s"),
-        (415, 52, 18, 5, "0.26s"), (475, 106, 24, 4, "0.30s"), (545, 58, 16, 5, "0.34s"),
-        (615, 98, 22, 4, "0.38s"), (685, 64, 18, 5, "0.42s"), (450, 118, 34, 3, "0.52s"),
-        (520, 34, 28, 3, "0.58s"), (600, 118, 38, 3, "0.64s"),
+        (144, 48, 14, 5, "0.02s"), (174, 96, 18, 4, "0.06s"), (217, 62, 12, 5, "0.10s"),
+        (259, 108, 22, 4, "0.14s"), (314, 44, 16, 5, "0.18s"), (369, 88, 20, 4, "0.22s"),
+        (464, 52, 18, 5, "0.26s"), (524, 106, 24, 4, "0.30s"), (594, 58, 16, 5, "0.34s"),
+        (664, 98, 22, 4, "0.38s"), (734, 64, 18, 5, "0.42s"), (499, 118, 34, 3, "0.52s"),
+        (569, 34, 28, 3, "0.58s"), (649, 118, 38, 3, "0.64s"),
     ]
     pixel_svg = []
     for px, py, pw, ph, pb in px_blocks:
@@ -1076,9 +1076,6 @@ def build_title_svg() -> str:
             f'<animate attributeName="opacity" values="0;1;1;0" dur="0.32s" begin="{pb}" fill="freeze"/>'
             f'</rect>'
         )
-
-    # 4-point star sparkle inside D counter (center around x=496, y=76 after skew)
-    star_d = "M0,-13 Q2,-2 13,0 Q2,2 0,13 Q-2,2 -13,0 Q-2,-2 0,-13 Z"
 
     return f"""<svg fill="none" viewBox="0 0 {w} {h}" width="100%" xmlns="http://www.w3.org/2000/svg">
   <!-- Pixel fragment emergence -->
@@ -1089,22 +1086,6 @@ def build_title_svg() -> str:
 
   <!-- Solid vector lockup with digital slice glitch -->
   {''.join(solid_elems)}
-
-  <!-- Orbital ring wrapping around EDGE (draws on 0.65s - 1.45s) -->
-  <g transform="translate(570, 76) rotate(-22)">
-    <ellipse cx="0" cy="0" rx="162" ry="38" fill="none" stroke="#ffffff" stroke-width="7.5"
-             stroke-dasharray="720" stroke-dashoffset="720" stroke-linecap="round" opacity="0.95">
-      <animate attributeName="stroke-dashoffset" from="720" to="0" dur="0.85s" begin="0.65s"
-               calcMode="spline" keySplines="{EASE_OUT}" fill="freeze"/>
-    </ellipse>
-  </g>
-
-  <!-- 4-point star sparkle inside D counter -->
-  <g transform="translate(495, 76)" opacity="0">
-    <animate attributeName="opacity" values="0;1" dur="0.25s" begin="0.85s" fill="freeze"/>
-    <path d="{star_d}" fill="#0d1117"/>
-    <path d="M0,-9 Q1.5,-1.5 9,0 Q1.5,1.5 0,9 Q-1.5,1.5 -9,0 Q-1.5,-1.5 0,-9 Z" fill="#ffffff"/>
-  </g>
 </svg>
 """
 
@@ -1116,7 +1097,7 @@ def main():
     m = compute_metrics(data)
 
     outputs = {
-        "night-edge-hero.svg": build_title_svg(),
+        "night-edge-hero-v2.svg": build_title_svg(),
         "dynamic-island-v7.svg": build_dynamic_island(m),
         "widget-bio-v4.svg": build_bio_widget(),
         "widget-commits-v4.svg": build_counter_widget(m),
