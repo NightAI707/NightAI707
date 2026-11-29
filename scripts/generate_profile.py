@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """
 Generates Apple-inspired Liquid Glass, Dynamic Island, WatchOS StandBy,
-and App Store Mesh-Squircle SVG widgets for NightAI707 with smooth SMIL/CSS
-animations and live GitHub GraphQL telemetry.
+and App Store Mesh-Squircle SVG widgets for NightAI707 with premium SMIL
+animations (spline easing, staggered entrances, breathing glows, parallax
+mesh drifts, refraction sweeps) and live GitHub GraphQL telemetry.
 Zero external dependencies (Python 3 stdlib only).
 """
 
@@ -21,6 +22,11 @@ OUT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 FONT_SANS = "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', sans-serif"
 FONT_MONO = "'SF Mono', 'JetBrains Mono', Menlo, monospace"
 
+# Apple-quality cubic bezier easing (ease-in-out like iOS spring)
+EASE = "0.42 0 0.58 1"         # standard ease-in-out
+EASE_OUT = "0 0.55 0.45 1"     # decelerate
+EASE_SPRING = "0.34 1.56 0.64 1"  # overshoot spring
+
 COMMON_DEFS = """
   <defs>
     <linearGradient id="cardDark" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -38,11 +44,17 @@ COMMON_DEFS = """
     </linearGradient>
     <linearGradient id="sheenSweep" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
-      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.12"/>
+      <stop offset="45%" stop-color="#ffffff" stop-opacity="0.07"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.14"/>
+      <stop offset="55%" stop-color="#ffffff" stop-opacity="0.07"/>
       <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
     </linearGradient>
     <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
       <feGaussianBlur stdDeviation="2.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="bigGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="6" result="b"/>
       <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
   </defs>
@@ -160,6 +172,9 @@ def compute_metrics(data: dict) -> dict:
     }
 
 
+# ─────────────────────────────────────────────
+# DYNAMIC ISLAND — Apple Live Activity pill
+# ─────────────────────────────────────────────
 def build_dynamic_island(m: dict) -> str:
     w, h = 840, 72
     pw, ph = 460, 56
@@ -172,6 +187,7 @@ def build_dynamic_island(m: dict) -> str:
         with open(logo_path, "rb") as lf:
             logo_b64 = base64.b64encode(lf.read()).decode("ascii")
 
+    # Siri-style waveform bars with spline easing and staggered phase
     wave_bars = [
         (8, "#ff2d55"), (16, "#ff5e3a"), (24, "#ff9f0a"),
         (14, "#30d158"), (22, "#0a84ff"), (16, "#bf5af2"), (10, "#ff2d55"),
@@ -181,10 +197,19 @@ def build_dynamic_island(m: dict) -> str:
     for i, (bh, col) in enumerate(wave_bars):
         bx = wx0 + i * 7.5
         by = h / 2 - bh / 2
+        min_h = max(4, bh * 0.3)
+        min_y = h / 2 - min_h / 2
+        dur = f"{0.8 + i * 0.12:.2f}s"
+        begin = f"{i * 0.08:.2f}s"
         bars_svg.append(
-            f'<rect x="{bx:.1f}" y="{by:.1f}" width="3.6" height="{bh}" rx="1.8" fill="{col}">'
-            f'<animate attributeName="height" values="{bh};{max(6, bh-10)};{bh}" dur="{1.05 + i*0.14:.2f}s" repeatCount="indefinite"/>'
-            f'<animate attributeName="y" values="{by:.1f};{h/2 - max(6, bh-10)/2:.1f};{by:.1f}" dur="{1.05 + i*0.14:.2f}s" repeatCount="indefinite"/>'
+            f'<rect x="{bx:.1f}" y="{by:.1f}" width="3.6" height="{bh}" rx="1.8" fill="{col}" opacity="0">'
+            # Entrance: fade in with delay
+            f'<animate attributeName="opacity" from="0" to="1" dur="0.6s" begin="{begin}" fill="freeze"/>'
+            # Breathing height
+            f'<animate attributeName="height" values="{bh};{min_h:.0f};{bh}" dur="{dur}" begin="{begin}" '
+            f'calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>'
+            f'<animate attributeName="y" values="{by:.1f};{min_y:.1f};{by:.1f}" dur="{dur}" begin="{begin}" '
+            f'calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>'
             f'</rect>'
         )
 
@@ -194,7 +219,9 @@ def build_dynamic_island(m: dict) -> str:
     dash = circ * streak_frac
 
     logo_elem = (
-        f'<image href="data:image/png;base64,{logo_b64}" x="{px + 42:.1f}" y="{h/2 - 12:.1f}" width="60" height="24"/>'
+        f'<image href="data:image/png;base64,{logo_b64}" x="{px + 42:.1f}" y="{h/2 - 12:.1f}" width="60" height="24" opacity="0">'
+        f'<animate attributeName="opacity" from="0" to="1" dur="0.8s" begin="0.15s" fill="freeze"/>'
+        f'</image>'
         if logo_b64
         else f'<text x="{px + 42:.1f}" y="{h/2 + 5:.1f}" font-family="{FONT_SANS}" font-size="14" font-weight="600" fill="#ffffff">Elera</text>'
     )
@@ -205,36 +232,94 @@ def build_dynamic_island(m: dict) -> str:
     <clipPath id="diClipV5">
       <rect x="{px}" y="{py}" width="{pw}" height="{ph}" rx="{r}"/>
     </clipPath>
+    <!-- Rotating prismatic ring gradient -->
+    <linearGradient id="prismRing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff2d55" stop-opacity="0.6"/>
+      <stop offset="33%" stop-color="#0a84ff" stop-opacity="0.6"/>
+      <stop offset="66%" stop-color="#30d158" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#ff2d55" stop-opacity="0.6"/>
+    </linearGradient>
   </defs>
+
+  <!-- Pill background with entrance scale -->
   <g clip-path="url(#diClipV5)">
     <rect x="{px}" y="{py}" width="{pw}" height="{ph}" fill="#000000"/>
-    <rect x="{px - 140}" y="{py}" width="120" height="{ph}" fill="url(#sheenSweep)" transform="skewX(-20)">
-      <animate attributeName="x" values="{px - 160};{px + pw + 80}" dur="5.5s" repeatCount="indefinite"/>
+    <!-- Glass refraction sweep — smooth spline timing -->
+    <rect x="{px - 160}" y="{py}" width="130" height="{ph}" fill="url(#sheenSweep)" transform="skewX(-20)">
+      <animate attributeName="x" values="{px - 180};{px + pw + 100}" dur="6s"
+               calcMode="spline" keySplines="{EASE}" repeatCount="indefinite"/>
     </rect>
   </g>
+
+  <!-- Pill border -->
   <rect x="{px}" y="{py}" width="{pw}" height="{ph}" rx="{r}" fill="none" stroke="#1c1c1e" stroke-width="1.5"/>
 
-  <circle cx="{px + 26}" cy="{h/2}" r="4.2" fill="#30d158" filter="url(#softGlow)">
-    <animate attributeName="opacity" values="1;0.3;1" dur="2s" repeatCount="indefinite"/>
-    <animate attributeName="r" values="4.2;5.0;4.2" dur="2s" repeatCount="indefinite"/>
+  <!-- Pulsing green dot — smooth breathing with spline easing -->
+  <circle cx="{px + 26}" cy="{h/2}" r="4.2" fill="#30d158" filter="url(#softGlow)" opacity="0">
+    <animate attributeName="opacity" values="0;1;0.35;1" dur="2.8s" begin="0.3s"
+             calcMode="spline" keySplines="{EASE};{EASE};{EASE}" repeatCount="indefinite" fill="freeze"/>
+    <animate attributeName="r" values="4.2;5.2;4.2" dur="2.8s" begin="0.3s"
+             calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>
   </circle>
-  {logo_elem}
-  <text x="{px + 110}" y="{h/2 + 4:.1f}" font-family="{FONT_MONO}" font-size="10.5" fill="#636366">dev</text>
 
+  <!-- Elera logo with fade-in -->
+  {logo_elem}
+
+  <!-- "dev" label -->
+  <text x="{px + 110}" y="{h/2 + 4:.1f}" font-family="{FONT_MONO}" font-size="10.5" fill="#636366" opacity="0">
+    <animate attributeName="opacity" from="0" to="1" dur="0.5s" begin="0.4s" fill="freeze"/>
+    dev
+  </text>
+
+  <!-- Siri waveform bars -->
   {''.join(bars_svg)}
 
-  <text x="{px + pw - 46}" y="{h/2 + 4.5:.1f}" text-anchor="end" font-family="{FONT_MONO}" font-size="11.5" font-weight="500" fill="#d1d1d6">{m['total']} commits</text>
+  <!-- Commit count with fade-in -->
+  <text x="{px + pw - 46}" y="{h/2 + 4.5:.1f}" text-anchor="end" font-family="{FONT_MONO}" font-size="11.5" font-weight="500" fill="#d1d1d6" opacity="0">
+    <animate attributeName="opacity" from="0" to="1" dur="0.6s" begin="0.5s" fill="freeze"/>
+    {m['total']} commits
+  </text>
+
+  <!-- Streak ring background -->
   <circle cx="{px + pw - 24}" cy="{h/2}" r="{ring_r}" stroke="#1c1c1e" stroke-width="3.4" fill="none"/>
+  <!-- Streak ring arc — draw-in with spline easing -->
   <circle cx="{px + pw - 24}" cy="{h/2}" r="{ring_r}" stroke="#0a84ff" stroke-width="3.4" stroke-linecap="round" fill="none"
-          stroke-dasharray="{dash:.1f} {circ:.1f}" transform="rotate(-90 {px + pw - 24} {h/2})">
-    <animateTransform attributeName="transform" type="rotate" from="-90 {px + pw - 24} {h/2}" to="270 {px + pw - 24} {h/2}" dur="9s" repeatCount="indefinite"/>
+          stroke-dasharray="0 {circ:.1f}" transform="rotate(-90 {px + pw - 24} {h/2})">
+    <animate attributeName="stroke-dasharray" from="0 {circ:.1f}" to="{dash:.1f} {circ:.1f}" dur="1.6s" begin="0.4s"
+             calcMode="spline" keySplines="{EASE_OUT}" fill="freeze"/>
+    <!-- Subtle glow breathing after draw-in -->
+    <animate attributeName="stroke-opacity" values="0.9;1;0.75;1;0.9" dur="4s" begin="2s"
+             calcMode="spline" keySplines="{EASE};{EASE};{EASE};{EASE}" repeatCount="indefinite"/>
   </circle>
 </svg>
 """
 
 
+# ─────────────────────────────────────────────
+# BIO WIDGET — About card with glass sheen
+# ─────────────────────────────────────────────
 def build_bio_widget() -> str:
     w, h = 412, 224
+    pills = [
+        (0, 102, "Gen-AI", "0s"),
+        (110, 114, "Open Source", "0.15s"),
+        (232, 122, "Cybersecurity", "0.3s"),
+    ]
+    pill_svg = []
+    for px, pw, label, delay in pills:
+        pill_svg.append(
+            f'<g transform="translate({px}, 0)" opacity="0">'
+            f'<animate attributeName="opacity" from="0" to="1" dur="0.6s" begin="{delay}" fill="freeze"/>'
+            f'<animateTransform attributeName="transform" type="translate" from="{px} 6" to="{px} 0" dur="0.6s" begin="{delay}" '
+            f'calcMode="spline" keySplines="{EASE_OUT}" fill="freeze"/>'
+            f'<rect width="{pw}" height="28" rx="14" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.18" stroke-width="0.9">'
+            f'<animate attributeName="fill-opacity" values="0.06;0.16;0.06" dur="5s" begin="{delay}" '
+            f'calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>'
+            f'</rect>'
+            f'<text x="{pw/2}" y="18" text-anchor="middle" font-family="{FONT_SANS}" font-size="11.5" font-weight="500" fill="#f5f5f7">{label}</text>'
+            f'</g>'
+        )
+
     return f"""<svg fill="none" viewBox="0 0 {w} {h}" width="100%" xmlns="http://www.w3.org/2000/svg">
   {COMMON_DEFS}
   <defs>
@@ -242,41 +327,53 @@ def build_bio_widget() -> str:
   </defs>
   <g clip-path="url(#bioClip)">
     <rect x="1" y="1" width="{w-2}" height="{h-2}" rx="26" fill="url(#cardDark)"/>
-    <rect x="-150" y="0" width="140" height="{h}" fill="url(#sheenSweep)" transform="skewX(-18)">
-      <animate attributeName="x" values="-180;{w + 120}" dur="7.5s" repeatCount="indefinite"/>
+    <!-- Liquid Glass refraction sweep -->
+    <rect x="-180" y="0" width="150" height="{h}" fill="url(#sheenSweep)" transform="skewX(-18)">
+      <animate attributeName="x" values="-200;{w + 140}" dur="8s"
+               calcMode="spline" keySplines="{EASE}" repeatCount="indefinite"/>
     </rect>
   </g>
   <rect x="1" y="1" width="{w-2}" height="{h-2}" rx="26" fill="none" stroke="url(#cardRim)" stroke-width="1.1"/>
   <line x1="28" y1="2" x2="{w-28}" y2="2" stroke="#ffffff" stroke-opacity="0.28" stroke-width="0.9"/>
 
-  <text x="26" y="36" font-family="{FONT_SANS}" font-size="12" font-weight="600" letter-spacing="0.8" fill="#8e8e93">ABOUT</text>
-  <text x="26" y="68" font-family="{FONT_SANS}" font-size="18" font-weight="600" fill="#f5f5f7">Night Edge</text>
-  <text x="26" y="96" font-family="{FONT_SANS}" font-size="13.5" fill="#d1d1d6">Student at IIT Patna and founder of Elera AI.</text>
-  <text x="26" y="116" font-family="{FONT_SANS}" font-size="13.5" fill="#d1d1d6">Building AI-powered creative tools and</text>
-  <text x="26" y="136" font-family="{FONT_SANS}" font-size="13.5" fill="#d1d1d6">intelligent systems across Python, TS, and Lua.</text>
+  <!-- ABOUT label — fade in -->
+  <text x="26" y="36" font-family="{FONT_SANS}" font-size="12" font-weight="600" letter-spacing="0.8" fill="#8e8e93" opacity="0">
+    <animate attributeName="opacity" from="0" to="1" dur="0.5s" begin="0.1s" fill="freeze"/>
+    ABOUT
+  </text>
 
+  <!-- Name — slide up + fade in -->
+  <text x="26" y="68" font-family="{FONT_SANS}" font-size="18" font-weight="600" fill="#f5f5f7" opacity="0">
+    <animate attributeName="opacity" from="0" to="1" dur="0.6s" begin="0.2s" fill="freeze"/>
+    Night Edge
+  </text>
+
+  <!-- Description lines — staggered fade in -->
+  <text x="26" y="96" font-family="{FONT_SANS}" font-size="13.5" fill="#d1d1d6" opacity="0">
+    <animate attributeName="opacity" from="0" to="0.9" dur="0.5s" begin="0.35s" fill="freeze"/>
+    Student at IIT Patna and founder of Elera AI.
+  </text>
+  <text x="26" y="116" font-family="{FONT_SANS}" font-size="13.5" fill="#d1d1d6" opacity="0">
+    <animate attributeName="opacity" from="0" to="0.9" dur="0.5s" begin="0.45s" fill="freeze"/>
+    Building AI-powered creative tools and
+  </text>
+  <text x="26" y="136" font-family="{FONT_SANS}" font-size="13.5" fill="#d1d1d6" opacity="0">
+    <animate attributeName="opacity" from="0" to="0.9" dur="0.5s" begin="0.55s" fill="freeze"/>
+    intelligent systems across Python, TS, and Lua.
+  </text>
+
+  <!-- Tag pills with staggered entrance + breathing -->
   <g transform="translate(26, 164)">
-    <rect width="102" height="28" rx="14" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.18" stroke-width="0.9">
-      <animate attributeName="fill-opacity" values="0.07;0.14;0.07" dur="4s" repeatCount="indefinite"/>
-    </rect>
-    <text x="51" y="18" text-anchor="middle" font-family="{FONT_SANS}" font-size="11.5" font-weight="500" fill="#f5f5f7">Gen-AI</text>
-
-    <rect x="110" width="114" height="28" rx="14" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.18" stroke-width="0.9">
-      <animate attributeName="fill-opacity" values="0.07;0.14;0.07" dur="4s" begin="1.2s" repeatCount="indefinite"/>
-    </rect>
-    <text x="167" y="18" text-anchor="middle" font-family="{FONT_SANS}" font-size="11.5" font-weight="500" fill="#f5f5f7">Open Source</text>
-
-    <rect x="232" width="122" height="28" rx="14" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.18" stroke-width="0.9">
-      <animate attributeName="fill-opacity" values="0.07;0.14;0.07" dur="4s" begin="2.4s" repeatCount="indefinite"/>
-    </rect>
-    <text x="293" y="18" text-anchor="middle" font-family="{FONT_SANS}" font-size="11.5" font-weight="500" fill="#f5f5f7">Cybersecurity</text>
+    {''.join(pill_svg)}
   </g>
 </svg>
 """
 
 
+# ─────────────────────────────────────────────
+# COMMITS COUNTER — Mesh gradient + Korataki numerals
+# ─────────────────────────────────────────────
 def build_counter_widget(m: dict) -> str:
-    # Animated drifting Apple Mesh Gradient + Korataki Extra Bold glowing numeral
     w, h = 204, 224
     num_str = str(m["total"])
     n = len(num_str)
@@ -291,11 +388,18 @@ def build_counter_widget(m: dict) -> str:
     for i, ch in enumerate(num_str):
         d = PRO_DIGITS.get(ch, PRO_DIGITS["0"])
         dx = start_x + i * (digit_w + gap)
+        delay = f"{0.3 + i * 0.15:.2f}s"
         digit_paths.append(
-            f'<g transform="translate({dx:.1f},{start_y:.1f}) scale({scale:.3f})">'
-            f'<path d="{d}" fill="#ffffff" fill-opacity="0.32" fill-rule="evenodd" filter="url(#softGlow)">'
-            f'<animate attributeName="fill-opacity" values="0.22;0.48;0.22" dur="3.5s" repeatCount="indefinite"/>'
+            f'<g transform="translate({dx:.1f},{start_y:.1f}) scale({scale:.3f})" opacity="0">'
+            # Entrance: fade + subtle scale-up
+            f'<animate attributeName="opacity" from="0" to="1" dur="0.8s" begin="{delay}" '
+            f'calcMode="spline" keySplines="{EASE_OUT}" fill="freeze"/>'
+            # Glow layer with breathing
+            f'<path d="{d}" fill="#ffffff" fill-opacity="0.22" fill-rule="evenodd" filter="url(#bigGlow)">'
+            f'<animate attributeName="fill-opacity" values="0.18;0.52;0.18" dur="4s" begin="{delay}" '
+            f'calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>'
             f'</path>'
+            # Solid digit
             f'<path d="{d}" fill="#ffffff" fill-opacity="0.97" fill-rule="evenodd"/>'
             f'</g>'
         )
@@ -303,88 +407,153 @@ def build_counter_widget(m: dict) -> str:
     return f"""<svg fill="none" viewBox="0 0 {w} {h}" width="100%" xmlns="http://www.w3.org/2000/svg">
   {COMMON_DEFS}
   <defs>
-    <clipPath id="meshClipV2">
+    <clipPath id="meshClipV3">
       <rect x="1.5" y="1.5" width="{w-3}" height="{h-3}" rx="25"/>
     </clipPath>
-    <linearGradient id="meshBaseV2" x1="0%" y1="0%" x2="100%" y2="100%">
+    <linearGradient id="meshBaseV3" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#ff6b4a"/>
       <stop offset="50%" stop-color="#ff9a44"/>
       <stop offset="100%" stop-color="#f472b6"/>
     </linearGradient>
-    <radialGradient id="blobOrangeV2" cx="20%" cy="22%" r="62%">
+    <!-- Drifting mesh blobs with parallax timing -->
+    <radialGradient id="blobOrangeV3" cx="20%" cy="22%" r="62%">
       <stop offset="0%" stop-color="#ff5e3a" stop-opacity="0.95"/>
       <stop offset="100%" stop-color="#ff5e3a" stop-opacity="0"/>
-      <animate attributeName="cx" values="18%;36%;18%" dur="8s" repeatCount="indefinite"/>
-      <animate attributeName="cy" values="20%;35%;20%" dur="7s" repeatCount="indefinite"/>
+      <animate attributeName="cx" values="15%;40%;15%" dur="10s"
+               calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>
+      <animate attributeName="cy" values="18%;38%;18%" dur="8.5s"
+               calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>
     </radialGradient>
-    <radialGradient id="blobBlueV2" cx="46%" cy="82%" r="54%">
+    <radialGradient id="blobBlueV3" cx="46%" cy="82%" r="54%">
       <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.95"/>
       <stop offset="55%" stop-color="#93c5fd" stop-opacity="0.55"/>
       <stop offset="100%" stop-color="#60a5fa" stop-opacity="0"/>
-      <animate attributeName="cx" values="42%;64%;42%" dur="9s" repeatCount="indefinite"/>
-      <animate attributeName="cy" values="84%;68%;84%" dur="8s" repeatCount="indefinite"/>
+      <animate attributeName="cx" values="40%;68%;40%" dur="12s"
+               calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>
+      <animate attributeName="cy" values="85%;62%;85%" dur="10s"
+               calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>
     </radialGradient>
-    <radialGradient id="blobPinkV2" cx="85%" cy="85%" r="55%">
+    <radialGradient id="blobPinkV3" cx="85%" cy="85%" r="55%">
       <stop offset="0%" stop-color="#f472b6" stop-opacity="0.92"/>
       <stop offset="100%" stop-color="#f472b6" stop-opacity="0"/>
-      <animate attributeName="cx" values="88%;70%;88%" dur="10s" repeatCount="indefinite"/>
+      <animate attributeName="cx" values="90%;65%;90%" dur="11s"
+               calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>
+      <animate attributeName="cy" values="88%;60%;88%" dur="9s"
+               calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>
     </radialGradient>
-    <linearGradient id="meshRimV2" x1="0%" y1="0%" x2="0%" y2="100%">
+    <!-- Extra warm glow blob for richness -->
+    <radialGradient id="blobWarmV3" cx="65%" cy="20%" r="50%">
+      <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#fbbf24" stop-opacity="0"/>
+      <animate attributeName="cx" values="68%;42%;68%" dur="13s"
+               calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>
+      <animate attributeName="cy" values="18%;45%;18%" dur="11s"
+               calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>
+    </radialGradient>
+    <linearGradient id="meshRimV3" x1="0%" y1="0%" x2="0%" y2="100%">
       <stop offset="0%" stop-color="#ffffff" stop-opacity="0.62"/>
       <stop offset="40%" stop-color="#ffffff" stop-opacity="0.22"/>
       <stop offset="100%" stop-color="#ffffff" stop-opacity="0.75"/>
     </linearGradient>
   </defs>
-  <g clip-path="url(#meshClipV2)">
-    <rect width="{w}" height="{h}" fill="url(#meshBaseV2)"/>
-    <rect width="{w}" height="{h}" fill="url(#blobOrangeV2)"/>
-    <rect width="{w}" height="{h}" fill="url(#blobBlueV2)"/>
-    <rect width="{w}" height="{h}" fill="url(#blobPinkV2)"/>
-    <rect x="-120" y="0" width="90" height="{h}" fill="url(#sheenSweep)" transform="skewX(-18)">
-      <animate attributeName="x" values="-140;{w + 100}" dur="6s" repeatCount="indefinite"/>
+  <g clip-path="url(#meshClipV3)">
+    <rect width="{w}" height="{h}" fill="url(#meshBaseV3)"/>
+    <rect width="{w}" height="{h}" fill="url(#blobOrangeV3)"/>
+    <rect width="{w}" height="{h}" fill="url(#blobBlueV3)"/>
+    <rect width="{w}" height="{h}" fill="url(#blobPinkV3)"/>
+    <rect width="{w}" height="{h}" fill="url(#blobWarmV3)"/>
+    <!-- Refraction sweep -->
+    <rect x="-140" y="0" width="100" height="{h}" fill="url(#sheenSweep)" transform="skewX(-18)">
+      <animate attributeName="x" values="-160;{w + 120}" dur="7s"
+               calcMode="spline" keySplines="{EASE}" repeatCount="indefinite"/>
     </rect>
   </g>
-  <rect x="1.5" y="1.5" width="{w-3}" height="{h-3}" rx="25" fill="none" stroke="url(#meshRimV2)" stroke-width="1.4"/>
-  <text x="22" y="32" font-family="{FONT_SANS}" font-size="11.5" font-weight="600" letter-spacing="0.8" fill="#ffffff" fill-opacity="0.92">COMMITS</text>
+  <!-- Glass rim -->
+  <rect x="1.5" y="1.5" width="{w-3}" height="{h-3}" rx="25" fill="none" stroke="url(#meshRimV3)" stroke-width="1.4"/>
+  <!-- COMMITS label -->
+  <text x="22" y="32" font-family="{FONT_SANS}" font-size="11.5" font-weight="600" letter-spacing="0.8" fill="#ffffff" fill-opacity="0" >
+    <animate attributeName="fill-opacity" from="0" to="0.92" dur="0.5s" begin="0.1s" fill="freeze"/>
+    COMMITS
+  </text>
+  <!-- Korataki digits with staggered entrance -->
   {''.join(digit_paths)}
-  <text x="22" y="200" font-family="{FONT_SANS}" font-size="12" font-weight="500" fill="#ffffff" fill-opacity="0.90">Last 365 days</text>
+  <!-- Footer label -->
+  <text x="22" y="200" font-family="{FONT_SANS}" font-size="12" font-weight="500" fill="#ffffff" fill-opacity="0">
+    <animate attributeName="fill-opacity" from="0" to="0.9" dur="0.5s" begin="0.6s" fill="freeze"/>
+    Last 365 days
+  </text>
 </svg>
 """
 
 
+# ─────────────────────────────────────────────
+# ACTIVITY RINGS — WatchOS-style with draw-in + breathing glow
+# ─────────────────────────────────────────────
 def build_rings_widget(m: dict) -> str:
     w, h = 204, 224
     cx, cy = 102, 114
     rings = [
-        (56, "#fa114f", min(1.0, max(0.18, m["total"] / 100.0)), "0s"),
-        (42, "#92e82a", min(1.0, max(0.18, m["active_days"] / 60.0)), "0.2s"),
-        (28, "#00d4ff", min(1.0, max(0.18, m["longest_streak"] / 30.0)), "0.4s"),
+        (56, "#fa114f", min(1.0, max(0.18, m["total"] / 100.0)), "0.2s", "#ff6b81"),
+        (42, "#92e82a", min(1.0, max(0.18, m["active_days"] / 60.0)), "0.5s", "#b8f847"),
+        (28, "#00d4ff", min(1.0, max(0.18, m["longest_streak"] / 30.0)), "0.8s", "#66e8ff"),
     ]
     ring_svg = []
-    for r, col, frac, delay in rings:
+    for r, col, frac, delay, glow_col in rings:
         circ = 2 * math.pi * r
         dash = circ * frac
         ring_svg.append(
-            f'<circle cx="{cx}" cy="{cy}" r="{r}" stroke="{col}" stroke-opacity="0.16" stroke-width="10" fill="none"/>'
+            # Background track
+            f'<circle cx="{cx}" cy="{cy}" r="{r}" stroke="{col}" stroke-opacity="0.14" stroke-width="10" fill="none"/>'
+            # Glow layer behind the arc
+            f'<circle cx="{cx}" cy="{cy}" r="{r}" stroke="{glow_col}" stroke-width="14" stroke-linecap="round" fill="none" '
+            f'stroke-dasharray="0 {circ:.1f}" transform="rotate(-90 {cx} {cy})" filter="url(#bigGlow)" opacity="0.4">'
+            f'<animate attributeName="stroke-dasharray" from="0 {circ:.1f}" to="{dash:.1f} {circ:.1f}" dur="1.8s" begin="{delay}" '
+            f'calcMode="spline" keySplines="{EASE_OUT}" fill="freeze"/>'
+            f'<animate attributeName="opacity" values="0.3;0.6;0.3" dur="3.5s" begin="2s" '
+            f'calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>'
+            f'</circle>'
+            # Main arc
             f'<circle cx="{cx}" cy="{cy}" r="{r}" stroke="{col}" stroke-width="10" stroke-linecap="round" fill="none" '
-            f'stroke-dasharray="{dash:.1f} {circ:.1f}" transform="rotate(-90 {cx} {cy})">'
-            f'<animate attributeName="stroke-dasharray" from="0 {circ:.1f}" to="{dash:.1f} {circ:.1f}" dur="1.4s" begin="{delay}" fill="freeze"/>'
-            f'<animate attributeName="stroke-opacity" values="0.85;1;0.85" dur="3.5s" begin="{delay}" repeatCount="indefinite"/>'
+            f'stroke-dasharray="0 {circ:.1f}" transform="rotate(-90 {cx} {cy})">'
+            f'<animate attributeName="stroke-dasharray" from="0 {circ:.1f}" to="{dash:.1f} {circ:.1f}" dur="1.8s" begin="{delay}" '
+            f'calcMode="spline" keySplines="{EASE_OUT}" fill="freeze"/>'
+            f'<animate attributeName="stroke-opacity" values="0.88;1;0.82;1;0.88" dur="4.5s" begin="2s" '
+            f'calcMode="spline" keySplines="{EASE};{EASE};{EASE};{EASE}" repeatCount="indefinite"/>'
             f'</circle>'
         )
+
+    # Legend labels with staggered fade-in
+    legend = [
+        (34, f"{m['total']}c", "#fa114f", "1.5s"),
+        (102, f"{m['active_days']}d", "#92e82a", "1.7s"),
+        (170, f"{m['longest_streak']}s", "#00d4ff", "1.9s"),
+    ]
+    legend_svg = []
+    for lx, ltxt, lcol, ldelay in legend:
+        anchor = "middle" if lx == 102 else ("end" if lx == 170 else "start")
+        legend_svg.append(
+            f'<text x="{lx}" y="198" text-anchor="{anchor}" font-family="{FONT_MONO}" font-size="10.5" fill="{lcol}" opacity="0">'
+            f'<animate attributeName="opacity" from="0" to="1" dur="0.4s" begin="{ldelay}" fill="freeze"/>'
+            f'{ltxt}</text>'
+        )
+
     return f"""<svg fill="none" viewBox="0 0 {w} {h}" width="100%" xmlns="http://www.w3.org/2000/svg">
   {COMMON_DEFS}
   <rect x="1" y="1" width="{w-2}" height="{h-2}" rx="26" fill="url(#cardDark)" stroke="url(#cardRim)" stroke-width="1.1"/>
   <line x1="26" y1="2" x2="{w-26}" y2="2" stroke="#ffffff" stroke-opacity="0.26" stroke-width="0.9"/>
-  <text x="22" y="34" font-family="{FONT_SANS}" font-size="11.5" font-weight="600" letter-spacing="0.8" fill="#8e8e93">ACTIVITY</text>
+  <text x="22" y="34" font-family="{FONT_SANS}" font-size="11.5" font-weight="600" letter-spacing="0.8" fill="#8e8e93" opacity="0">
+    <animate attributeName="opacity" from="0" to="1" dur="0.4s" begin="0.1s" fill="freeze"/>
+    ACTIVITY
+  </text>
   {''.join(ring_svg)}
-  <text x="34" y="198" font-family="{FONT_MONO}" font-size="10.5" fill="#fa114f">{m['total']}c</text>
-  <text x="102" y="198" text-anchor="middle" font-family="{FONT_MONO}" font-size="10.5" fill="#92e82a">{m['active_days']}d</text>
-  <text x="170" y="198" text-anchor="end" font-family="{FONT_MONO}" font-size="10.5" fill="#00d4ff">{m['longest_streak']}s</text>
+  {''.join(legend_svg)}
 </svg>
 """
 
 
+# ─────────────────────────────────────────────
+# TELEMETRY ROW — Monthly bars + Contribution Pulse
+# ─────────────────────────────────────────────
 def build_telemetry_row(m: dict) -> str:
     w, h = 840, 184
     bars = m["month_bars"]
@@ -398,15 +567,27 @@ def build_telemetry_row(m: dict) -> str:
         bh = 10 if val == 0 else max(14, round((val / max_v) * 78))
         by = 136 - bh
         col = bar_colors[i % len(bar_colors)]
-        pulse = (
-            f'<animate attributeName="height" values="{bh};{max(12, bh-8)};{bh}" dur="2.6s" repeatCount="indefinite"/>'
-            f'<animate attributeName="y" values="{by};{136 - max(12, bh-8)};{by}" dur="2.6s" repeatCount="indefinite"/>'
-            if val > 0 else ""
-        )
+        delay = f"{0.15 + i * 0.1:.2f}s"
+
+        # Bars draw-up from bottom with spline easing
         left_bars.append(
             f'<rect x="{bx}" y="58" width="22" height="78" rx="11" fill="#1c1c1e"/>'
-            f'<rect x="{bx}" y="{by}" width="22" height="{bh}" rx="11" fill="{col}" fill-opacity="{0.25 if val == 0 else 0.95}">{pulse}</rect>'
-            f'<text x="{bx+11}" y="156" text-anchor="middle" font-family="{FONT_MONO}" font-size="10" fill="#8e8e93">{lbl}</text>'
+            f'<rect x="{bx}" y="136" width="22" height="0" rx="11" fill="{col}" fill-opacity="{0.25 if val == 0 else 0.95}">'
+            # Draw-up entrance
+            f'<animate attributeName="height" from="0" to="{bh}" dur="1s" begin="{delay}" '
+            f'calcMode="spline" keySplines="{EASE_OUT}" fill="freeze"/>'
+            f'<animate attributeName="y" from="136" to="{by}" dur="1s" begin="{delay}" '
+            f'calcMode="spline" keySplines="{EASE_OUT}" fill="freeze"/>'
+            # Subtle breathing after entrance (only for non-zero)
+            + (f'<animate attributeName="height" values="{bh};{max(12, bh-5)};{bh}" dur="3.5s" begin="1.5s" '
+               f'calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>'
+               f'<animate attributeName="y" values="{by};{136 - max(12, bh-5)};{by}" dur="3.5s" begin="1.5s" '
+               f'calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>'
+               if val > 0 else '') +
+            f'</rect>'
+            f'<text x="{bx+11}" y="156" text-anchor="middle" font-family="{FONT_MONO}" font-size="10" fill="#8e8e93" opacity="0">'
+            f'<animate attributeName="opacity" from="0" to="1" dur="0.4s" begin="{float(delay[:-1]) + 0.5:.2f}s" fill="freeze"/>'
+            f'{lbl}</text>'
         )
 
     weekly = m["weekly_totals"]
@@ -426,48 +607,82 @@ def build_telemetry_row(m: dict) -> str:
         line_d += f" C {mx:.1f} {y0:.1f}, {mx:.1f} {y1:.1f}, {x1:.1f} {y1:.1f}"
     area_d = line_d + f" L {pts[-1][0]:.1f} {gy + gh} L {pts[0][0]:.1f} {gy + gh} Z"
 
+    # Calculate total path length approximation for draw-in
+    path_len = 0
+    for i in range(1, len(pts)):
+        dx = pts[i][0] - pts[i-1][0]
+        dy = pts[i][1] - pts[i-1][1]
+        path_len += math.sqrt(dx*dx + dy*dy)
+    path_len = max(600, int(path_len * 1.4))
+
     peak = max(pts, key=lambda p: p[2])
     peak_dot = (
-        f'<circle cx="{peak[0]:.1f}" cy="{peak[1]:.1f}" r="4.5" fill="#0a84ff" filter="url(#softGlow)">'
-        f'<animate attributeName="r" values="4;6.5;4" dur="2.2s" repeatCount="indefinite"/>'
+        f'<circle cx="{peak[0]:.1f}" cy="{peak[1]:.1f}" r="0" fill="#0a84ff" filter="url(#bigGlow)" opacity="0">'
+        f'<animate attributeName="r" from="0" to="4.5" dur="0.5s" begin="2s" '
+        f'calcMode="spline" keySplines="{EASE_OUT}" fill="freeze"/>'
+        f'<animate attributeName="opacity" from="0" to="1" dur="0.4s" begin="2s" fill="freeze"/>'
+        f'<animate attributeName="r" values="4;6.5;4" dur="2.8s" begin="2.5s" '
+        f'calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>'
         f'</circle>'
         if peak[2] > 0 else ""
     )
 
     return f"""<svg fill="none" viewBox="0 0 {w} {h}" width="100%" xmlns="http://www.w3.org/2000/svg">
   {COMMON_DEFS}
+  <!-- Left card: Monthly Output -->
   <rect x="1" y="1" width="410" height="{h-2}" rx="26" fill="url(#cardDark)" stroke="url(#cardRim)" stroke-width="1.1"/>
   <line x1="28" y1="2" x2="384" y2="2" stroke="#ffffff" stroke-opacity="0.26" stroke-width="0.9"/>
-  <text x="26" y="34" font-family="{FONT_SANS}" font-size="12" font-weight="600" letter-spacing="0.8" fill="#8e8e93">MONTHLY OUTPUT</text>
+  <text x="26" y="34" font-family="{FONT_SANS}" font-size="12" font-weight="600" letter-spacing="0.8" fill="#8e8e93" opacity="0">
+    <animate attributeName="opacity" from="0" to="1" dur="0.4s" begin="0.05s" fill="freeze"/>
+    MONTHLY OUTPUT
+  </text>
   {''.join(left_bars)}
 
+  <!-- Right card: Contribution Pulse -->
   <rect x="427" y="1" width="412" height="{h-2}" rx="26" fill="url(#cardDark)" stroke="url(#cardRim)" stroke-width="1.1"/>
   <line x1="454" y1="2" x2="812" y2="2" stroke="#ffffff" stroke-opacity="0.26" stroke-width="0.9"/>
-  <text x="452" y="34" font-family="{FONT_SANS}" font-size="12" font-weight="600" letter-spacing="0.8" fill="#8e8e93">CONTRIBUTION PULSE</text>
-  <text x="812" y="34" text-anchor="end" font-family="{FONT_SANS}" font-size="12" font-weight="600" fill="#0a84ff">20 Weeks</text>
+  <text x="452" y="34" font-family="{FONT_SANS}" font-size="12" font-weight="600" letter-spacing="0.8" fill="#8e8e93" opacity="0">
+    <animate attributeName="opacity" from="0" to="1" dur="0.4s" begin="0.05s" fill="freeze"/>
+    CONTRIBUTION PULSE
+  </text>
+  <text x="812" y="34" text-anchor="end" font-family="{FONT_SANS}" font-size="12" font-weight="600" fill="#0a84ff" opacity="0">
+    <animate attributeName="opacity" from="0" to="1" dur="0.4s" begin="0.15s" fill="freeze"/>
+    20 Weeks
+  </text>
   <line x1="{gx}" y1="{gy + gh}" x2="{gx + gw}" y2="{gy + gh}" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1"/>
-  <path d="{area_d}" fill="url(#tideArea)"/>
-  <path d="{line_d}" fill="none" stroke="#0a84ff" stroke-width="2.4" filter="url(#softGlow)" stroke-dasharray="600" stroke-dashoffset="0">
-    <animate attributeName="stroke-dashoffset" from="600" to="0" dur="1.8s" fill="freeze"/>
+
+  <!-- Area fill with fade-in -->
+  <path d="{area_d}" fill="url(#tideArea)" opacity="0">
+    <animate attributeName="opacity" from="0" to="1" dur="1.2s" begin="0.8s"
+             calcMode="spline" keySplines="{EASE}" fill="freeze"/>
   </path>
+
+  <!-- Pulse line with smooth draw-in -->
+  <path d="{line_d}" fill="none" stroke="#0a84ff" stroke-width="2.4" filter="url(#softGlow)"
+        stroke-dasharray="{path_len}" stroke-dashoffset="{path_len}">
+    <animate attributeName="stroke-dashoffset" from="{path_len}" to="0" dur="2s" begin="0.6s"
+             calcMode="spline" keySplines="{EASE}" fill="freeze"/>
+  </path>
+
+  <!-- Peak dot — appear after draw-in with breathing -->
   {peak_dot}
 </svg>
 """
 
 
+# ─────────────────────────────────────────────
+# CORE STACK — Apple App Store mesh-squircle mosaic
+# ─────────────────────────────────────────────
 def build_stack_spotlight() -> str:
-    # Apple Liquid Glass Mesh-Orb Squircles (modeled on the 6 uploaded mesh squircles) + smooth floating animation
     w, h = 840, 316
 
-    # 6 Liquid Mesh presets matching user's uploaded reference:
-    # (base_dark, blob1_col, blob1_xy, blob2_col, blob2_xy, mode)
     MESH_PRESETS = [
-        ("#140402", "#ff3b1d", ("50%", "85%"), "#ff7b3a", ("15%", "65%"), "dark_top"),   # Red-Orange with dark top
-        ("#1f2e03", "#d4ff00", ("18%", "15%"), "#6d28d9", ("68%", "78%"), "dual"),       # Lime-Yellow + Violet
-        ("#03170b", "#22c55e", ("50%", "78%"), "#6ee7b7", ("50%", "90%"), "dark_top"),   # Forest-Mint
-        ("#081018", "#38bdf8", ("22%", "22%"), "#f472b6", ("78%", "76%"), "dual"),       # Cyan + Pink
-        ("#2a0633", "#e879f9", ("10%", "15%"), "#c026d3", ("88%", "85%"), "dark_core"),  # Magenta ring + dark center
-        ("#0c1445", "#2563eb", ("50%", "50%"), "#7dd3fc", ("50%", "50%"), "core_glow"),  # Cobalt + Ice Blue core
+        ("#140402", "#ff3b1d", ("50%", "85%"), "#ff7b3a", ("15%", "65%"), "dark_top"),
+        ("#1f2e03", "#d4ff00", ("18%", "15%"), "#6d28d9", ("68%", "78%"), "dual"),
+        ("#03170b", "#22c55e", ("50%", "78%"), "#6ee7b7", ("50%", "90%"), "dark_top"),
+        ("#081018", "#38bdf8", ("22%", "22%"), "#f472b6", ("78%", "76%"), "dual"),
+        ("#2a0633", "#e879f9", ("10%", "15%"), "#c026d3", ("88%", "85%"), "dark_core"),
+        ("#0c1445", "#2563eb", ("50%", "50%"), "#7dd3fc", ("50%", "50%"), "core_glow"),
     ]
 
     icons = [
@@ -486,8 +701,8 @@ def build_stack_spotlight() -> str:
         '<path fill="#ffffff" d="M12 6c-3 0-4.8 1.5-5.5 4.5 1.1-1.5 2.4-2 3.8-1.7.8.2 1.4.8 2.1 1.5 1.1 1.1 2.3 2.4 5.1 2.4 3 0 4.8-1.5 5.5-4.5-1.1 1.5-2.4 2-3.8 1.7-.8-.2-1.4-.8-2.1-1.5C16 7.3 14.8 6 12 6zm-5.5 6.8c-3 0-4.8 1.5-5.5 4.5 1.1-1.5 2.4-2 3.8-1.7.8.2 1.4.8 2.1 1.5 1.1 1.1 2.3 2.4 5.1 2.4 3 0 4.8-1.5 5.5-4.5-1.1 1.5-2.4 2-3.8 1.7-.8-.2-1.4-.8-2.1-1.5-1.1-1.1-2.3-2.4-5.1-2.4z"/>',
         '<path fill="#ffffff" d="M12 2L2 7v10l10 5 10-5V7L12 2zm0 2.5L19.5 8.5 12 12.5 4.5 8.5 12 4.5z"/>',
         '<circle cx="12" cy="12" r="8" fill="#09090b" fill-opacity="0.75"/><circle cx="9.5" cy="10.5" r="1.3" fill="#ffffff"/><circle cx="14.5" cy="10.5" r="1.3" fill="#ffffff"/><path d="M8.5 14.5c1 1.5 2.2 2 3.5 2s2.5-.5 3.5-2" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>',
-        '<path fill="#ffffff" d="M21 4L12 21 3 4l9 3 9-3z"/>',
         '<path fill="#ffffff" d="M21 3.5L16.8 1.5 9.2 8.8 5.2 5.8 3.2 7.2l4.2 3.8-4.2 3.8 2 1.4 4-3 7.6 7.3 4.2-2V3.5zm-4.2 11.7L12.5 12l4.3-3.2v6.4z"/>',
+        '<path fill="#ffffff" d="M21 4L12 21 3 4l9 3 9-3z"/>',
         '<path fill="#ffffff" d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.2-3.4-1.2-.5-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.6 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.3.2 2.3.1 2.6.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/>',
         '<circle cx="9.5" cy="7.5" r="2.5" fill="#ffffff"/><circle cx="14.5" cy="7.5" r="2.5" fill="#ffffff" fill-opacity="0.7"/><circle cx="9.5" cy="12.5" r="2.5" fill="#ffffff" fill-opacity="0.85"/><circle cx="14.5" cy="12.5" r="2.5" fill="#ffffff"/><circle cx="9.5" cy="17.5" r="2.5" fill="#ffffff"/>',
         '<path fill="#ffffff" d="M18.5 10.5A6.5 6.5 0 0 0 6.2 8.2 5 5 0 0 0 6.5 18h11.5a4 4 0 0 0 .5-7.5z"/>',
@@ -505,8 +720,10 @@ def build_stack_spotlight() -> str:
     for col in range(10):
         tx = sx + col * (sq + gap_x)
         base_y = 110 + col_offsets[col]
-        dur = 5.0 + (col % 4) * 0.9
-        begin = (col * 0.35) % 2.5
+
+        # Levitation: longer, smoother, with spline easing
+        dur = 5.5 + (col % 5) * 1.1
+        begin = (col * 0.42) % 3.0
         col_items = []
         for row in range(2):
             idx = col + row * 10
@@ -514,6 +731,7 @@ def build_stack_spotlight() -> str:
             ipath = icons[idx]
             ty = base_y + row * (sq + gap_y)
             uid = f"mesh_{idx}"
+            entrance_delay = f"{0.08 * idx:.2f}s"
 
             if mode == "dark_core":
                 grad = (
@@ -529,6 +747,9 @@ def build_stack_spotlight() -> str:
                     f'<stop offset="0%" stop-color="{b2c}" stop-opacity="0.98"/>'
                     f'<stop offset="48%" stop-color="{b1c}" stop-opacity="0.88"/>'
                     f'<stop offset="100%" stop-color="{base_c}" stop-opacity="0.98"/>'
+                    # Mesh color breathing
+                    f'<animate attributeName="r" values="55%;65%;55%" dur="6s" '
+                    f'calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>'
                     f'</radialGradient>'
                 )
             else:
@@ -536,10 +757,15 @@ def build_stack_spotlight() -> str:
                     f'<radialGradient id="{uid}_a" cx="{b1x}" cy="{b1y}" r="68%">'
                     f'<stop offset="0%" stop-color="{b1c}" stop-opacity="0.96"/>'
                     f'<stop offset="100%" stop-color="{base_c}" stop-opacity="0"/>'
+                    # Blob drift animation
+                    f'<animate attributeName="cx" values="{b1x};{int(b1x[:-1])+15}%;{b1x}" dur="8s" '
+                    f'calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>'
                     f'</radialGradient>'
                     f'<radialGradient id="{uid}_b" cx="{b2x}" cy="{b2y}" r="62%">'
                     f'<stop offset="0%" stop-color="{b2c}" stop-opacity="0.92"/>'
                     f'<stop offset="100%" stop-color="{base_c}" stop-opacity="0"/>'
+                    f'<animate attributeName="cy" values="{b2y};{int(b2y[:-1])-12}%;{b2y}" dur="9s" '
+                    f'calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>'
                     f'</radialGradient>'
                 )
             defs_extra.append(grad)
@@ -552,19 +778,27 @@ def build_stack_spotlight() -> str:
                 if mode in ("dark_core", "core_glow")
                 else f'<rect x="{tx:.1f}" y="{ty:.1f}" width="{sq}" height="{sq}" fill="url(#{uid}_a)"/><rect x="{tx:.1f}" y="{ty:.1f}" width="{sq}" height="{sq}" fill="url(#{uid}_b)"/>'
             )
+
+            # Each squircle has staggered fade-in entrance
             col_items.append(
+                f'<g opacity="0">'
+                f'<animate attributeName="opacity" from="0" to="1" dur="0.5s" begin="{entrance_delay}" '
+                f'calcMode="spline" keySplines="{EASE_OUT}" fill="freeze"/>'
                 f'<g clip-path="url(#cp_{idx})">'
                 f'<rect x="{tx:.1f}" y="{ty:.1f}" width="{sq}" height="{sq}" fill="{base_c}"/>'
                 f'{fill_layers}'
                 f'</g>'
                 f'<rect x="{tx:.1f}" y="{ty:.1f}" width="{sq}" height="{sq}" rx="18" fill="none" stroke="#ffffff" stroke-opacity="0.28" stroke-width="1.1"/>'
                 f'<svg x="{ix:.1f}" y="{iy:.1f}" width="38" height="38" viewBox="0 0 24 24">{ipath}</svg>'
+                f'</g>'
             )
 
-        # Smooth Liquid Glass column levitation
+        # Smooth column levitation with spline easing
         cols_svg.append(
             f'<g>'
-            f'<animateTransform attributeName="transform" type="translate" values="0,0; 0,-7; 0,0" dur="{dur:.1f}s" begin="{begin:.1f}s" repeatCount="indefinite"/>'
+            f'<animateTransform attributeName="transform" type="translate" '
+            f'values="0,0; 0,-8; 0,0" dur="{dur:.1f}s" begin="{begin:.2f}s" '
+            f'calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>'
             f'{"".join(col_items)}'
             f'</g>'
         )
@@ -572,26 +806,34 @@ def build_stack_spotlight() -> str:
     return f"""<svg fill="none" viewBox="0 0 {w} {h}" width="100%" xmlns="http://www.w3.org/2000/svg">
   {COMMON_DEFS}
   <defs>
-    <clipPath id="stackClipV2">
+    <clipPath id="stackClipV3">
       <rect x="1" y="1" width="{w-2}" height="{h-2}" rx="28"/>
     </clipPath>
-    <linearGradient id="bottomFadeV2" x1="0%" y1="76%" x2="0%" y2="100%">
+    <linearGradient id="bottomFadeV3" x1="0%" y1="76%" x2="0%" y2="100%">
       <stop offset="0%" stop-color="#000000" stop-opacity="0"/>
       <stop offset="100%" stop-color="#000000" stop-opacity="0.88"/>
     </linearGradient>
     {''.join(defs_extra)}
   </defs>
-  <g clip-path="url(#stackClipV2)">
+  <g clip-path="url(#stackClipV3)">
     <rect width="{w}" height="{h}" fill="#000000"/>
-    <text x="{w/2}" y="66" text-anchor="middle" font-family="{FONT_SANS}" font-size="36" font-weight="700" letter-spacing="-1" fill="#ffffff">Core Stack</text>
+    <!-- Title with fade-in -->
+    <text x="{w/2}" y="66" text-anchor="middle" font-family="{FONT_SANS}" font-size="36" font-weight="700" letter-spacing="-1" fill="#ffffff" opacity="0">
+      <animate attributeName="opacity" from="0" to="1" dur="0.8s" begin="0.1s"
+               calcMode="spline" keySplines="{EASE_OUT}" fill="freeze"/>
+      Core Stack
+    </text>
     {''.join(cols_svg)}
-    <rect width="{w}" height="{h}" fill="url(#bottomFadeV2)"/>
+    <rect width="{w}" height="{h}" fill="url(#bottomFadeV3)"/>
   </g>
   <rect x="1" y="1" width="{w-2}" height="{h-2}" rx="28" fill="none" stroke="url(#cardRim)" stroke-width="1.2"/>
 </svg>
 """
 
 
+# ─────────────────────────────────────────────
+# LINK PILLS — Liquid Glass capsules
+# ─────────────────────────────────────────────
 def build_link_pill(title: str, c_left: str, c_right: str) -> str:
     w, h = 274, 72
     r = h / 2
@@ -599,47 +841,59 @@ def build_link_pill(title: str, c_left: str, c_right: str) -> str:
     return f"""<svg fill="none" viewBox="0 0 {w} {h}" width="100%" xmlns="http://www.w3.org/2000/svg">
   {COMMON_DEFS}
   <defs>
-    <clipPath id="clip_{uid}_v2">
+    <clipPath id="clip_{uid}_v3">
       <rect x="1.5" y="1.5" width="{w-3}" height="{h-3}" rx="{r-1.5}"/>
     </clipPath>
-    <linearGradient id="horiz_{uid}_v2" x1="0%" y1="0%" x2="100%" y2="0%">
+    <linearGradient id="horiz_{uid}_v3" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="{c_left}"/>
       <stop offset="48%" stop-color="{c_left}" stop-opacity="0.55"/>
       <stop offset="100%" stop-color="{c_right}"/>
     </linearGradient>
-    <linearGradient id="vertFade_{uid}_v2" x1="0%" y1="0%" x2="0%" y2="100%">
+    <linearGradient id="vertFade_{uid}_v3" x1="0%" y1="0%" x2="0%" y2="100%">
       <stop offset="0%" stop-color="#050507" stop-opacity="0.88"/>
       <stop offset="28%" stop-color="#050507" stop-opacity="0.45"/>
       <stop offset="60%" stop-color="#050507" stop-opacity="0.0"/>
       <stop offset="100%" stop-color="#ffffff" stop-opacity="0.28"/>
     </linearGradient>
-    <radialGradient id="btmGlow_{uid}_v2" cx="50%" cy="100%" r="75%">
+    <radialGradient id="btmGlow_{uid}_v3" cx="50%" cy="100%" r="75%">
       <stop offset="0%" stop-color="#ffffff" stop-opacity="0.52"/>
       <stop offset="50%" stop-color="#ffffff" stop-opacity="0.14"/>
       <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
-      <animate attributeName="cx" values="35%;65%;35%" dur="6s" repeatCount="indefinite"/>
+      <animate attributeName="cx" values="30%;70%;30%" dur="7s"
+               calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>
     </radialGradient>
-    <linearGradient id="rim_{uid}_v2" x1="0%" y1="0%" x2="0%" y2="100%">
+    <linearGradient id="rim_{uid}_v3" x1="0%" y1="0%" x2="0%" y2="100%">
       <stop offset="0%" stop-color="#ffffff" stop-opacity="0.55"/>
       <stop offset="35%" stop-color="#ffffff" stop-opacity="0.18"/>
       <stop offset="75%" stop-color="#ffffff" stop-opacity="0.42"/>
       <stop offset="100%" stop-color="#ffffff" stop-opacity="0.92"/>
     </linearGradient>
   </defs>
-  <g clip-path="url(#clip_{uid}_v2)">
+  <g clip-path="url(#clip_{uid}_v3)">
     <rect width="{w}" height="{h}" fill="#050507"/>
-    <rect width="{w}" height="{h}" fill="url(#horiz_{uid}_v2)"/>
-    <rect width="{w}" height="{h}" fill="url(#vertFade_{uid}_v2)"/>
-    <rect width="{w}" height="{h}" fill="url(#btmGlow_{uid}_v2)"/>
-    <rect x="-120" y="0" width="90" height="{h}" fill="url(#sheenSweep)" transform="skewX(-20)">
-      <animate attributeName="x" values="-140;{w + 100}" dur="5s" repeatCount="indefinite"/>
+    <rect width="{w}" height="{h}" fill="url(#horiz_{uid}_v3)"/>
+    <rect width="{w}" height="{h}" fill="url(#vertFade_{uid}_v3)"/>
+    <rect width="{w}" height="{h}" fill="url(#btmGlow_{uid}_v3)"/>
+    <!-- Refraction sweep with smooth spline -->
+    <rect x="-140" y="0" width="100" height="{h}" fill="url(#sheenSweep)" transform="skewX(-20)">
+      <animate attributeName="x" values="-160;{w + 120}" dur="5.5s"
+               calcMode="spline" keySplines="{EASE}" repeatCount="indefinite"/>
     </rect>
   </g>
-  <rect x="1.5" y="1.5" width="{w-3}" height="{h-3}" rx="{r-1.5}" fill="none" stroke="url(#rim_{uid}_v2)" stroke-width="1.5"/>
-  <text x="28" y="42" font-family="{FONT_SANS}" font-size="17" font-weight="500" letter-spacing="-0.2" fill="#f5f5f7">{esc(title)}</text>
+  <rect x="1.5" y="1.5" width="{w-3}" height="{h-3}" rx="{r-1.5}" fill="none" stroke="url(#rim_{uid}_v3)" stroke-width="1.5"/>
+
+  <!-- Label with fade-in -->
+  <text x="28" y="42" font-family="{FONT_SANS}" font-size="17" font-weight="500" letter-spacing="-0.2" fill="#f5f5f7" opacity="0">
+    <animate attributeName="opacity" from="0" to="1" dur="0.5s" begin="0.1s" fill="freeze"/>
+    {esc(title)}
+  </text>
+
+  <!-- Arrow circle -->
   <circle cx="{w-36}" cy="{h/2}" r="22" fill="#ffffff"/>
+  <!-- Arrow with smooth nudge animation (spline easing) -->
   <path d="M{w-44} {h/2} H{w-28} M{w-34} {h/2-6} L{w-28} {h/2} L{w-34} {h/2+6}" stroke="{c_right}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-    <animateTransform attributeName="transform" type="translate" values="0,0; 2.5,0; 0,0" dur="2.4s" repeatCount="indefinite"/>
+    <animateTransform attributeName="transform" type="translate" values="0,0; 3,0; 0,0" dur="2.8s"
+                      calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>
   </path>
 </svg>
 """
@@ -652,15 +906,15 @@ def main():
     m = compute_metrics(data)
 
     outputs = {
-        "dynamic-island-v5.svg": build_dynamic_island(m),
-        "widget-bio-v2.svg": build_bio_widget(),
-        "widget-commits-v2.svg": build_counter_widget(m),
-        "widget-rings-v2.svg": build_rings_widget(m),
-        "widget-telemetry-v2.svg": build_telemetry_row(m),
-        "widget-mesh-stack.svg": build_stack_spotlight(),
-        "link-elera-v2.svg": build_link_pill("Elera AI", "#ff5e3a", "#ffd166"),
-        "link-linkedin-v2.svg": build_link_pill("LinkedIn", "#0a84ff", "#bf5af2"),
-        "link-x-v2.svg": build_link_pill("X  @NightEdge707", "#30d158", "#64d2ff"),
+        "dynamic-island-v6.svg": build_dynamic_island(m),
+        "widget-bio-v3.svg": build_bio_widget(),
+        "widget-commits-v3.svg": build_counter_widget(m),
+        "widget-rings-v3.svg": build_rings_widget(m),
+        "widget-telemetry-v3.svg": build_telemetry_row(m),
+        "widget-mesh-stack-v2.svg": build_stack_spotlight(),
+        "link-elera-v3.svg": build_link_pill("Elera AI", "#ff5e3a", "#ffd166"),
+        "link-linkedin-v3.svg": build_link_pill("LinkedIn", "#0a84ff", "#bf5af2"),
+        "link-x-v3.svg": build_link_pill("X  @NightEdge707", "#30d158", "#64d2ff"),
     }
 
     for fname, svg in outputs.items():
