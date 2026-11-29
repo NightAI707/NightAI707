@@ -1012,6 +1012,101 @@ def build_link_pill(title: str, c_left: str, c_right: str) -> str:
 """
 
 
+# ─────────────────────────────────────────────
+# HERO WORDMARK — Y2K Cyber-Mecha Lockup (KEIOS-inspired)
+# ─────────────────────────────────────────────
+def build_title_svg() -> str:
+    w, h = 840, 152
+
+    # Custom faceted cyber-mecha glyphs in 0..72 height, slanted via skewX(-24)
+    # Tightly spaced with sharp triangular spurs and beveled terminals
+    glyphs = [
+        # (x_offset, path_d)
+        (82,  "M-10,0 L16,0 L42,42 L42,0 L58,0 L58,72 L36,72 L12,30 L12,72 L-4,72 L-4,14 Z"),  # N (top-left spur)
+        (148, "M0,0 L18,0 L18,72 L0,72 Z"),  # I
+        (174, "M12,0 L64,0 L56,15 L18,15 L18,57 L48,57 L48,43 L30,43 L36,30 L64,30 L64,72 L8,72 L0,62 L0,12 Z"),  # G
+        (246, "M0,0 L17,0 L17,28 L45,28 L45,0 L62,0 L62,72 L45,72 L45,43 L17,43 L17,72 L0,72 Z"),  # H
+        (316, "M-8,0 L64,0 L56,15 L36,15 L36,72 L19,72 L19,15 L0,15 Z"),  # T (left spur)
+        # --- WORD GAP ---
+        (406, "M10,0 L68,0 L60,15 L18,15 L18,29 L54,29 L48,42 L18,42 L18,57 L64,57 L58,72 L0,72 L0,12 Z"),  # E
+        (480, "M0,0 L50,0 L64,14 L64,58 L50,72 L0,72 Z M17,15 L17,57 L44,57 L47,52 L47,20 L44,15 Z"),  # D
+        (552, "M12,0 L64,0 L56,15 L18,15 L18,57 L48,57 L48,43 L30,43 L36,30 L64,30 L64,72 L8,72 L0,62 L0,12 Z"),  # G
+        (624, "M10,0 L72,0 L64,15 L18,15 L18,29 L54,29 L48,42 L18,42 L18,57 L74,57 L82,72 L0,72 L0,12 Z"),  # E (bottom-right spur)
+    ]
+
+    wire_elems = []
+    solid_elems = []
+    for i, (gx, d) in enumerate(glyphs):
+        w_begin = f"{0.06 * i:.2f}s"
+        s_begin = f"{0.28 + 0.08 * i:.2f}s"
+        # Wireframe pre-trace
+        wire_elems.append(
+            f'<g transform="translate({gx}, 40) skewX(-24)">'
+            f'<path d="{d}" fill="none" stroke="#ffffff" stroke-width="1.35" stroke-dasharray="340" stroke-dashoffset="340" opacity="0.9">'
+            f'<animate attributeName="stroke-dashoffset" from="340" to="0" dur="0.45s" begin="{w_begin}" fill="freeze"/>'
+            f'<animate attributeName="opacity" values="0.95;0.95;0" dur="0.7s" begin="{w_begin}" fill="freeze"/>'
+            f'</path>'
+            f'</g>'
+        )
+        # Solid fill with crisp digital horizontal slice-glitch snap
+        solid_elems.append(
+            f'<g transform="translate({gx}, 40) skewX(-24)">'
+            f'<g opacity="0">'
+            f'<animate attributeName="opacity" values="0;1;0.4;1" dur="0.24s" begin="{s_begin}" fill="freeze"/>'
+            f'<animateTransform attributeName="transform" type="translate" values="-12,0; 9,0; -4,0; 0,0" dur="0.22s" begin="{s_begin}" fill="freeze"/>'
+            f'<path d="{d}" fill="#ffffff" fill-rule="evenodd"/>'
+            f'</g>'
+            f'</g>'
+        )
+
+    # Pixel/fragment emergence blocks (0.0s - 0.85s)
+    px_blocks = [
+        (95, 48, 14, 5, "0.02s"), (125, 96, 18, 4, "0.06s"), (168, 62, 12, 5, "0.10s"),
+        (210, 108, 22, 4, "0.14s"), (265, 44, 16, 5, "0.18s"), (320, 88, 20, 4, "0.22s"),
+        (415, 52, 18, 5, "0.26s"), (475, 106, 24, 4, "0.30s"), (545, 58, 16, 5, "0.34s"),
+        (615, 98, 22, 4, "0.38s"), (685, 64, 18, 5, "0.42s"), (450, 118, 34, 3, "0.52s"),
+        (520, 34, 28, 3, "0.58s"), (600, 118, 38, 3, "0.64s"),
+    ]
+    pixel_svg = []
+    for px, py, pw, ph, pb in px_blocks:
+        pixel_svg.append(
+            f'<rect x="{px}" y="{py}" width="{pw}" height="{ph}" fill="#ffffff" opacity="0">'
+            f'<animate attributeName="opacity" values="0;1;1;0" dur="0.32s" begin="{pb}" fill="freeze"/>'
+            f'</rect>'
+        )
+
+    # 4-point star sparkle inside D counter (center around x=496, y=76 after skew)
+    star_d = "M0,-13 Q2,-2 13,0 Q2,2 0,13 Q-2,2 -13,0 Q-2,-2 0,-13 Z"
+
+    return f"""<svg fill="none" viewBox="0 0 {w} {h}" width="100%" xmlns="http://www.w3.org/2000/svg">
+  <!-- Pixel fragment emergence -->
+  {''.join(pixel_svg)}
+
+  <!-- Wireframe outline pre-trace -->
+  {''.join(wire_elems)}
+
+  <!-- Solid vector lockup with digital slice glitch -->
+  {''.join(solid_elems)}
+
+  <!-- Orbital ring wrapping around EDGE (draws on 0.65s - 1.45s) -->
+  <g transform="translate(570, 76) rotate(-22)">
+    <ellipse cx="0" cy="0" rx="162" ry="38" fill="none" stroke="#ffffff" stroke-width="7.5"
+             stroke-dasharray="720" stroke-dashoffset="720" stroke-linecap="round" opacity="0.95">
+      <animate attributeName="stroke-dashoffset" from="720" to="0" dur="0.85s" begin="0.65s"
+               calcMode="spline" keySplines="{EASE_OUT}" fill="freeze"/>
+    </ellipse>
+  </g>
+
+  <!-- 4-point star sparkle inside D counter -->
+  <g transform="translate(495, 76)" opacity="0">
+    <animate attributeName="opacity" values="0;1" dur="0.25s" begin="0.85s" fill="freeze"/>
+    <path d="{star_d}" fill="#0d1117"/>
+    <path d="M0,-9 Q1.5,-1.5 9,0 Q1.5,1.5 0,9 Q-1.5,1.5 -9,0 Q-1.5,-1.5 0,-9 Z" fill="#ffffff"/>
+  </g>
+</svg>
+"""
+
+
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
     local_json = sys.argv[1] if len(sys.argv) > 1 else None
@@ -1019,6 +1114,7 @@ def main():
     m = compute_metrics(data)
 
     outputs = {
+        "night-edge-hero.svg": build_title_svg(),
         "dynamic-island-v7.svg": build_dynamic_island(m),
         "widget-bio-v4.svg": build_bio_widget(),
         "widget-commits-v4.svg": build_counter_widget(m),
