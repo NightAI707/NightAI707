@@ -389,34 +389,46 @@ def build_bio_widget() -> str:
 # ─────────────────────────────────────────────
 def build_counter_widget(m: dict) -> str:
     w, h = 204, 224
-    num_str = str(m["total"])
-    n = len(num_str)
-    scale = 0.96 if n == 1 else (0.58 if n == 2 else 0.40)
-    digit_w = 140 * scale
-    gap = 6 * scale
-    total_w = n * digit_w + (n - 1) * gap
-    start_x = (w - total_w) / 2
-    start_y = (h - 100 * scale) / 2 + 4
-
-    digit_paths = []
-    for i, ch in enumerate(num_str):
-        d = PRO_DIGITS.get(ch, PRO_DIGITS["0"])
-        dx = start_x + i * (digit_w + gap)
-        delay = f"{0.3 + i * 0.15:.2f}s"
-        digit_paths.append(
-            f'<g transform="translate({dx:.1f},{start_y:.1f}) scale({scale:.3f})" opacity="0">'
-            # Entrance: fade + subtle scale-up
-            f'<animate attributeName="opacity" from="0" to="1" dur="0.8s" begin="{delay}" '
-            f'calcMode="spline" keySplines="{EASE_OUT}" fill="freeze"/>'
-            # Glow layer with breathing
-            f'<path d="{d}" fill="#ffffff" fill-opacity="0.22" fill-rule="evenodd" filter="url(#bigGlow)">'
-            f'<animate attributeName="fill-opacity" values="0.18;0.52;0.18" dur="4s" begin="{delay}" '
-            f'calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>'
-            f'</path>'
-            # Solid digit
-            f'<path d="{d}" fill="#ffffff" fill-opacity="0.97" fill-rule="evenodd"/>'
+    total_val = int(m["total"])
+    if total_val >= 1000:
+        label = f"{total_val / 1000:.1f}k"
+        digit_paths = [
+            f'<g opacity="0">'
+            f'<animate attributeName="opacity" from="0" to="1" dur="0.8s" begin="0.3s" calcMode="spline" keySplines="{EASE_OUT}" fill="freeze"/>'
+            f'<text x="102" y="132" text-anchor="middle" font-family="\'SF Pro Display\', \'Segoe UI\', system-ui, sans-serif" '
+            f'font-size="62" font-weight="900" letter-spacing="-2" fill="#ffffff" fill-opacity="0.25" filter="url(#bigGlow)">{label}'
+            f'<animate attributeName="fill-opacity" values="0.18;0.52;0.18" dur="4s" begin="0.3s" calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>'
+            f'</text>'
+            f'<text x="102" y="132" text-anchor="middle" font-family="\'SF Pro Display\', \'Segoe UI\', system-ui, sans-serif" '
+            f'font-size="62" font-weight="900" letter-spacing="-2" fill="#ffffff" fill-opacity="0.97">{label}</text>'
             f'</g>'
-        )
+        ]
+    else:
+        num_str = str(total_val)
+        n = len(num_str)
+        scale = 0.96 if n == 1 else (0.58 if n == 2 else 0.40)
+        digit_w = 140 * scale
+        gap = 6 * scale
+        total_w = n * digit_w + (n - 1) * gap
+        start_x = (w - total_w) / 2
+        start_y = (h - 100 * scale) / 2 + 4
+
+        digit_paths = []
+        for i, ch in enumerate(num_str):
+            d = PRO_DIGITS.get(ch, PRO_DIGITS["0"])
+            dx = start_x + i * (digit_w + gap)
+            delay = f"{0.3 + i * 0.15:.2f}s"
+            digit_paths.append(
+                f'<g transform="translate({dx:.1f},{start_y:.1f}) scale({scale:.3f})" opacity="0">'
+                f'<animate attributeName="opacity" from="0" to="1" dur="0.8s" begin="{delay}" '
+                f'calcMode="spline" keySplines="{EASE_OUT}" fill="freeze"/>'
+                f'<path d="{d}" fill="#ffffff" fill-opacity="0.22" fill-rule="evenodd" filter="url(#bigGlow)">'
+                f'<animate attributeName="fill-opacity" values="0.18;0.52;0.18" dur="4s" begin="{delay}" '
+                f'calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>'
+                f'</path>'
+                f'<path d="{d}" fill="#ffffff" fill-opacity="0.97" fill-rule="evenodd"/>'
+                f'</g>'
+            )
 
     return f"""<svg fill="none" viewBox="0 0 {w} {h}" width="100%" xmlns="http://www.w3.org/2000/svg">
   {COMMON_DEFS}
