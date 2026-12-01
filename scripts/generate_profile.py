@@ -1090,6 +1090,77 @@ def build_title_svg() -> str:
 """
 
 
+def build_paypal_pill() -> str:
+    w, h = 320, 68
+    r = h / 2
+    c_left, c_right = "#003087", "#009cde"
+    return f"""<svg fill="none" viewBox="0 0 {w} {h}" width="100%" xmlns="http://www.w3.org/2000/svg">
+  {COMMON_DEFS}
+  <defs>
+    <clipPath id="clip_paypal">
+      <rect x="1.5" y="1.5" width="{w-3}" height="{h-3}" rx="{r-1.5}"/>
+    </clipPath>
+    <linearGradient id="horiz_paypal" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="{c_left}" stop-opacity="0.92"/>
+      <stop offset="48%" stop-color="#005ea6" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="{c_right}" stop-opacity="0.92"/>
+    </linearGradient>
+    <linearGradient id="vertFade_paypal" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.92"/>
+      <stop offset="32%" stop-color="#000000" stop-opacity="0.52"/>
+      <stop offset="65%" stop-color="#000000" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.22"/>
+    </linearGradient>
+    <radialGradient id="btmGlow_paypal" cx="50%" cy="100%" r="75%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.45"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+      <animate attributeName="cx" values="30%;70%;30%" dur="7s" calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>
+    </radialGradient>
+    <linearGradient id="rim_paypal" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.55"/>
+      <stop offset="35%" stop-color="#ffffff" stop-opacity="0.18"/>
+      <stop offset="75%" stop-color="#ffffff" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.92"/>
+      <animate attributeName="x1" values="0%;45%;0%" dur="8s" calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>
+      <animate attributeName="x2" values="0%;85%;0%" dur="8s" calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>
+    </linearGradient>
+    <radialGradient id="topCaustic_paypal" cx="25%" cy="0%" r="70%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+      <animate attributeName="cx" values="20%;80%;20%" dur="9s" calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>
+    </radialGradient>
+  </defs>
+  <g clip-path="url(#clip_paypal)">
+    <rect width="{w}" height="{h}" fill="#000000"/>
+    <rect width="{w}" height="{h}" fill="url(#horiz_paypal)"/>
+    <rect width="{w}" height="{h}" fill="url(#vertFade_paypal)"/>
+    <rect width="{w}" height="{h}" fill="url(#btmGlow_paypal)"/>
+    <rect width="{w}" height="{h}" fill="url(#topCaustic_paypal)"/>
+  </g>
+  <rect x="1.5" y="1.5" width="{w-3}" height="{h-3}" rx="{r-1.5}" fill="none" stroke="url(#rim_paypal)" stroke-width="1.5"/>
+
+  <!-- PayPal double-P icon -->
+  <svg x="22" y="20" width="26" height="28" viewBox="0 0 24 24">
+    <path fill="#ffffff" d="M7.076 21.337H2.47a.641.641 0 0 1-.633-.74L4.944.901C5.026.382 5.474 0 5.998 0h7.46c2.57 0 4.578.543 5.69 1.81 1.01 1.15 1.304 2.42 1.012 4.287-.023.143-.047.288-.077.437-.983 5.05-4.349 6.797-8.647 6.797h-2.19c-.524 0-.968.382-1.05.9l-1.12 7.106z"/>
+    <path fill="#7dd3fc" fill-opacity="0.9" d="M23.048 7.667c-.028.179-.06.362-.096.55-1.237 6.351-5.469 8.545-10.874 8.545H9.326c-.661 0-1.218.48-1.321 1.132L6.596 23.43a.56.56 0 0 0 .553.647h3.882c.46 0 .85-.334.922-.788l.038-.196.732-4.636.047-.256a.932.932 0 0 1 .921-.788h.58c3.76 0 6.705-1.528 7.565-5.946.36-1.847.174-3.388-.777-4.469a3.7 3.7 0 0 0-1.011-.331z"/>
+  </svg>
+
+  <!-- Label -->
+  <text x="58" y="40" font-family="{FONT_SANS}" font-size="16" font-weight="600" letter-spacing="-0.2" fill="#f5f5f7" opacity="0">
+    <animate attributeName="opacity" from="0" to="1" dur="0.5s" begin="0.1s" fill="freeze"/>
+    Support on PayPal
+  </text>
+
+  <!-- Arrow circle -->
+  <circle cx="{w-34}" cy="{h/2}" r="20" fill="#ffffff"/>
+  <path d="M{w-41} {h/2} H{w-27} M{w-32} {h/2-5.5} L{w-27} {h/2} L{w-32} {h/2+5.5}" stroke="{c_left}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <animateTransform attributeName="transform" type="translate" values="0,0; 3,0; 0,0" dur="2.8s" calcMode="spline" keySplines="{EASE};{EASE}" repeatCount="indefinite"/>
+  </path>
+</svg>
+"""
+
+
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
     local_json = sys.argv[1] if len(sys.argv) > 1 else None
@@ -1107,6 +1178,7 @@ def main():
         "link-elera-v6.svg": build_link_pill("Elera AI", "#ff5e3a", "#ffd166"),
         "link-linkedin-v6.svg": build_link_pill("LinkedIn", "#0a84ff", "#bf5af2"),
         "link-x-v6.svg": build_link_pill("X", "#30d158", "#64d2ff"),
+        "link-paypal.svg": build_paypal_pill(),
     }
 
     for fname, svg in outputs.items():

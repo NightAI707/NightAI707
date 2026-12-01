@@ -30,6 +30,10 @@
   <a href="https://x.com/NightEdge707"><img src="https://raw.githubusercontent.com/NightAI707/NightAI707/main/assets/link-x-v6.svg" alt="X" width="32%" /></a>
 </p>
 
+<p align="center">
+  <a href="https://paypal.me/NightEdge707"><img src="https://raw.githubusercontent.com/NightAI707/NightAI707/main/assets/link-paypal.svg" alt="Support on PayPal" width="36%" /></a>
+</p>
+
 <details>
 <summary><sub>About this Apple Liquid Glass GitHub Profile</sub></summary>
 <br/>
