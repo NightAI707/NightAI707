@@ -16,7 +16,7 @@
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/NightAI707/NightAI707/main/assets/widget-bio-v4.svg" alt="About Night Edge" width="48.5%" />
-  <img src="https://raw.githubusercontent.com/NightAI707/NightAI707/main/assets/widget-commits-v4.svg" alt="Commits" width="24.5%" />
+  <img src="https://raw.githubusercontent.com/NightAI707/NightAI707/main/assets/widget-commits-v4.svg?v=2" alt="Commits" width="24.5%" />
   <img src="https://raw.githubusercontent.com/NightAI707/NightAI707/main/assets/widget-rings-v4.svg" alt="Activity Rings" width="24.5%" />
 </p>
 
