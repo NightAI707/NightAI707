@@ -30,18 +30,4 @@
   <a href="https://x.com/NightEdge707"><img src="https://raw.githubusercontent.com/NightAI707/NightAI707/main/assets/link-x-v6.svg" alt="X" width="32%" /></a>
 </p>
 
-<p align="center">
-  <a href="https://paypal.me/NightEdge707"><img src="https://raw.githubusercontent.com/NightAI707/NightAI707/main/assets/link-paypal.svg" alt="Support on PayPal" width="36%" /></a>
-</p>
-
-<details>
-<summary><sub>About this Apple Liquid Glass GitHub Profile</sub></summary>
-<br/>
-<p align="left">
-  <sub>
-    <strong>NightAI707 (Night Edge)</strong> — Apple-inspired dark-mode GitHub Profile README featuring Dynamic Island Live Activity, Liquid Glass SVG widgets, WatchOS Activity Rings, live GitHub GraphQL telemetry, and an animated Core Stack carousel. Auto-updated every 6 hours via GitHub Actions and zero-dependency Python SVG generation. If you like this design, feel free to ⭐ <a href="https://github.com/NightAI707/NightAI707">star the repository</a>.
-  </sub>
-</p>
-</details>
-
 </div>
