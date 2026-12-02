@@ -97,7 +97,7 @@
   <!-- Commit count with fade-in -->
   <text x="604.0" y="40.5" text-anchor="end" font-family="'SF Mono', 'JetBrains Mono', Menlo, monospace" font-size="11.5" font-weight="500" fill="#d1d1d6" opacity="0">
     <animate attributeName="opacity" from="0" to="1" dur="0.6s" begin="0.5s" fill="freeze"/>
-    1749 commits
+    1766 commits
   </text>
 
   <!-- Streak ring background -->
@@ -105,7 +105,7 @@
   <!-- Streak ring arc — draw-in with spline easing -->
   <circle cx="626.0" cy="36.0" r="12" stroke="#0a84ff" stroke-width="3.4" stroke-linecap="round" fill="none"
           stroke-dasharray="0 75.4" transform="rotate(-90 626.0 36.0)">
-    <animate attributeName="stroke-dasharray" from="0 75.4" to="26.9 75.4" dur="1.6s" begin="0.4s"
+    <animate attributeName="stroke-dasharray" from="0 75.4" to="32.3 75.4" dur="1.6s" begin="0.4s"
              calcMode="spline" keySplines="0 0.55 0.45 1" fill="freeze"/>
     <!-- Subtle glow breathing after draw-in -->
     <animate attributeName="stroke-opacity" values="0.9;1;0.75;1;0.9" dur="4s" begin="2s"
